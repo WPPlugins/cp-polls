@@ -8,22 +8,13 @@ if ( !is_admin() )
 
 global $wpdb;
 $message = "";
-
 if (isset($_GET['a']) && $_GET['a'] == '1')
 {
-    
-    $verify_nonce = wp_verify_nonce( $_GET['rsave'], 'cfpoll_update_actions_plist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-            
     define('CP_POLLS_DEFAULT_fp_from_email', get_the_author_meta('user_email', get_current_user_id()) );
     define('CP_POLLS_DEFAULT_fp_destination_emails', CP_POLLS_DEFAULT_fp_from_email);
     
     $wpdb->insert( $wpdb->prefix.$this->table_items, array( 
-                                      'form_name' => stripcslashes(strip_tags($_GET["name"])),
+                                      'form_name' => stripcslashes($_GET["name"]),
 
                                       'form_structure' => $this->get_option('form_structure', CP_POLLS_DEFAULT_form_structure),
 
@@ -70,37 +61,16 @@ if (isset($_GET['a']) && $_GET['a'] == '1')
 } 
 else if (isset($_GET['u']) && $_GET['u'] != '')
 {
-    $verify_nonce = wp_verify_nonce( $_GET['rsave'], 'cfpoll_update_actions_plist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-        
-    $wpdb->query( $wpdb->prepare( 'UPDATE `'.$wpdb->prefix.$this->table_items.'` SET form_name=%s WHERE id=%d', strip_tags($_GET["name"]), $_GET['u'] ) );    
+    $wpdb->query('UPDATE `'.$wpdb->prefix.$this->table_items.'` SET form_name="'.esc_sql($_GET["name"]).'" WHERE id='.$_GET['u']);           
     $message = "Item updated";        
 }
 else if (isset($_GET['d']) && $_GET['d'] != '')
 {
-    $verify_nonce = wp_verify_nonce( $_GET['rsave'], 'cfpoll_update_actions_plist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-        
-    $wpdb->query( $wpdb->prepare('DELETE FROM `'.$wpdb->prefix.$this->table_items.'` WHERE id=%d', $_GET['d']) );
+    $wpdb->query('DELETE FROM `'.$wpdb->prefix.$this->table_items.'` WHERE id='.$_GET['d']);       
     $message = "Item deleted";
 } else if (isset($_GET['c']) && $_GET['c'] != '')
 {
-    $verify_nonce = wp_verify_nonce( $_GET['rsave'], 'cfpoll_update_actions_plist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-               
-    $myrows = $wpdb->get_row( $wpdb->prepare("SELECT * FROM ".$wpdb->prefix.$this->table_items." WHERE id=%s", $_GET['c'])  , ARRAY_A);    
+    $myrows = $wpdb->get_row( "SELECT * FROM ".$wpdb->prefix.$this->table_items." WHERE id=".$_GET['c'], ARRAY_A);    
     unset($myrows["id"]);
     $myrows["form_name"] = 'Cloned: '.$myrows["form_name"];
     $wpdb->insert( $wpdb->prefix.$this->table_items, $myrows);
@@ -108,17 +78,10 @@ else if (isset($_GET['d']) && $_GET['d'] != '')
 }
 else if (isset($_GET['ac']) && $_GET['ac'] == 'st')
 {   
-    $verify_nonce = wp_verify_nonce( $_GET['rsave'], 'cfpoll_update_actions_plist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-        
     update_option( 'CP_POLLS_LOAD_SCRIPTS', ($_GET["scr"]=="1"?"0":"1") );   
     if ($_GET["chs"] != '')
     {
-        $target_charset = esc_sql($_GET["chs"]);
+        $target_charset = $_GET["chs"];
         $tables = array( $wpdb->prefix.$this->table_messages, $wpdb->prefix.$this->table_items );                
         foreach ($tables as $tab)
         {  
@@ -137,50 +100,41 @@ else if (isset($_GET['ac']) && $_GET['ac'] == 'st')
     $message = "Troubleshoot settings updated";
 } 
 else if (isset($_POST["CP_POLLS_rep_enable"]))
-{        
-    $verify_nonce = wp_verify_nonce( $_POST['rsave'], 'cfpoll_update_actions_plist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-        
-    update_option( 'CP_POLLS_rep_enable', sanitize_text_field($_POST["CP_POLLS_rep_enable"]));
-    update_option( 'CP_POLLS_rep_days', sanitize_text_field($_POST["CP_POLLS_rep_days"]));
-    update_option( 'CP_POLLS_rep_hour', sanitize_text_field($_POST["CP_POLLS_rep_hour"]));
-    update_option( 'CP_POLLS_rep_emails', sanitize_text_field($_POST["CP_POLLS_rep_emails"]));
-    update_option( 'CP_POLLS_fp_from_email', sanitize_text_field($_POST["CP_POLLS_fp_from_email"]));
-    update_option( 'CP_POLLS_rep_subject', sanitize_text_field($_POST["CP_POLLS_rep_subject"]));
-    update_option( 'CP_POLLS_rep_emailformat', sanitize_text_field($_POST["CP_POLLS_rep_emailformat"]));
-    update_option( 'CP_POLLS_rep_message', sanitize_text_field($_POST["CP_POLLS_rep_message"]));
+{
+    update_option( 'CP_POLLS_rep_enable', $_POST["CP_POLLS_rep_enable"]);
+    update_option( 'CP_POLLS_rep_days', $_POST["CP_POLLS_rep_days"]);
+    update_option( 'CP_POLLS_rep_hour', $_POST["CP_POLLS_rep_hour"]);
+    update_option( 'CP_POLLS_rep_emails', $_POST["CP_POLLS_rep_emails"]);
+    update_option( 'CP_POLLS_fp_from_email', $_POST["CP_POLLS_fp_from_email"]);
+    update_option( 'CP_POLLS_rep_subject', $_POST["CP_POLLS_rep_subject"]);
+    update_option( 'CP_POLLS_rep_emailformat', $_POST["CP_POLLS_rep_emailformat"]);
+    update_option( 'CP_POLLS_rep_message', $_POST["CP_POLLS_rep_message"]);
     $message = "Report settings updated";
 }
 
 
 if ($message) echo "<div id='setting-error-settings_updated' class='updated settings-error'><p><strong>".$message."</strong></p></div>";
 
-$nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
-
 ?>
 <div class="wrap">
-<h1><?php echo $this->plugin_name; ?></h1>
+<h2><?php echo $this->plugin_name; ?></h2>
 
 <script type="text/javascript">
  function cp_addItem()
  {
     var calname = document.getElementById("cp_itemname").value;
-    document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&rsave=<?php echo $nonce; ?>&a=1&r='+Math.random()+'&name='+encodeURIComponent(calname);       
+    document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&a=1&r='+Math.random()+'&name='+encodeURIComponent(calname);       
  }
  
  function cp_updateItem(id)
  {
     var calname = document.getElementById("calname_"+id).value;    
-    document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&rsave=<?php echo $nonce; ?>&u='+id+'&r='+Math.random()+'&name='+encodeURIComponent(calname);    
+    document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&u='+id+'&r='+Math.random()+'&name='+encodeURIComponent(calname);    
  }
  
  function cp_cloneItem(id)
  {
-    document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&rsave=<?php echo $nonce; ?>&c='+id+'&r='+Math.random();  
+    document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&c='+id+'&r='+Math.random();  
  } 
  
  function cp_manageSettings(id)
@@ -202,7 +156,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
  {
     if (confirm('Are you sure that you want to delete this item?'))
     {        
-        document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&rsave=<?php echo $nonce; ?>&d='+id+'&r='+Math.random();
+        document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&d='+id+'&r='+Math.random();
     }
  }
  
@@ -212,7 +166,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
     {        
         var scr = document.getElementById("ccscriptload").value;    
         var chs = document.getElementById("cccharsets").value;    
-        document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&rsave=<?php echo $nonce; ?>&ac=st&scr='+scr+'&chs='+chs+'&r='+Math.random();
+        document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&ac=st&scr='+scr+'&chs='+chs+'&r='+Math.random();
     }    
  }
  
@@ -280,8 +234,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
  <div id="metabox_basic_settings" class="postbox" >
   <h3 class='hndle' style="padding:5px;"><span>Automatic email reports for ALL polls: Send votes in CSV format via email</span></h3>
   <div class="inside">
-     <form name="updatereportsettings" action="options-general.php?page=<?php echo $this->menu_parameter; ?>" method="post">
-      <input type="hidden" name="rsave" value="<?php echo $nonce; ?>" />
+     <form name="updatereportsettings" action="" method="post">
      <table class="form-table">    
         <tr valign="top">
         <td scope="row" colspan="2">Enable Reports?
@@ -326,7 +279,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
         </tr>  
         <tr valign="top">
         <th scope="row">Email Text (CSV file will be attached)</th>
-        <td><textarea type="text" name="CP_POLLS_rep_message" rows="3" cols="80"><?php echo esc_attr(get_option('CP_POLLS_rep_message', 'Attached you will find the data from the form submissions.')); ?></textarea></td>
+        <td><textarea type="text" name="CP_POLLS_rep_message" rows="3" cols="80"><?php echo get_option('CP_POLLS_rep_message', 'Attached you will find the data from the form submissions.'); ?></textarea></td>
         </tr>        
         <tr valign="top">
         <th scope="row"></th>
@@ -371,6 +324,6 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
 </div> 
 
 
-[<a href="https://wordpress.org/support/plugin/cp-polls#new-post" target="_blank">Support</a>] | [<a href="<?php echo $this->plugin_URL; ?>" target="_blank">Documentation</a>]
+[<a href="http://wordpress.dwbooster.com/contact-us" target="_blank">Request Custom Modifications</a>] | [<a href="<a href="<?php echo $this->plugin_URL; ?>" target="_blank">Help</a>]
 </form>
 </div>

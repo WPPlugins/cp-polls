@@ -1,9 +1,9 @@
-=== Polls CP ===
+=== CP Polls ===
 Contributors: codepeople
 Donate link: http://wordpress.dwbooster.com/forms/cp-polls
-Tags: poll,polls,form,forms,voting,survey,vote,votes,statistics,feedback,evaluation
+Tags: poll,polls,form,forms,vote,votes,statistics,stats,feedback,evaluation,voting,plugin,survey,post
 Requires at least: 3.0.5
-Tested up to: 4.8
+Tested up to: 4.1
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ Create classic polls and advanced polls with dependant questions.
 
 == Description ==
 
-Polls CP features:
+CP Polls features:
 
 * Classic one-click radio-button polls	
 * Advanced polls with dependant questions
@@ -27,7 +27,7 @@ Polls CP features:
 * Automatic email reports
 * ... and more features (see below)
 
-With **Polls CP** you can publish a poll into a page/post and optionally display statistics of the results. You can receive email notifications every time a vote is added or opt to receive Excel reports periodically.
+With **CP Polls** you can publish a poll into a page/post and optionally display statistics of the results. You can receive email notifications every time a vote is added or opt to receive Excel reports periodically.
 
 The Polls can have dependant questions, this means that some questions are displayed depending of the selection made on other questions.
 
@@ -76,7 +76,7 @@ A print button at the end of the page can be used to print the report of the val
 
 = Automatic Email Reports =
 
-The Polls CP plugin allows the setup of two types of automatic (periodical) email reports:
+The CP Polls plugin allows the setup of two types of automatic (periodical) email reports:
 
 * **Global Email Reports:** Can be setup below the list of polls. This report sends a report with the new poll votes of all polls every the specified number of days.
 
@@ -84,14 +84,15 @@ The Polls CP plugin allows the setup of two types of automatic (periodical) emai
 
 The reports are attached in a CSV / Excel file into the emails. In both cases the destination email addresses, email subject, email text and the report's interval can be specified. More info available in the section "Other Notes".
 
+
 == Installation ==
 
-To install Polls CP, follow these steps:
+To install CP Polls, follow these steps:
 
-1.	Download and unzip the Polls CP plugin
+1.	Download and unzip the CP Polls plugin
 2.	Upload the entire cp-polls/ directory to the /wp-content/plugins/ directory
-3.	Activate the Polls CP plugin through the Plugins menu in WordPress
-4.	Configure the poll settings at the administration menu >> Settings >> Polls CP
+3.	Activate the CP Polls plugin through the Plugins menu in WordPress
+4.	Configure the poll settings at the administration menu >> Settings >> CP Polls
 5.	To insert the poll form into some content or post use the icon that will appear when editing contents
 
 == Frequently Asked Questions ==
@@ -115,11 +116,6 @@ If the problem persists after that modification please contact our support servi
 = Q: I'm having problems with non-latin characters in the poll form. =
 
 A: Use the "troubleshoot area" to change the character encoding. Try first with the UTF-8 option.
-
-
-= Q:  How I can disable sending email to me everytime that somone voted ? =
-
-A: Leave the "Destination emails" settings field empty to disable the email after each vote.
 
 
 = Q: I'm getting this message: "Destination folder already exists". Solution? =
@@ -180,7 +176,7 @@ A: To modify the **whole styles of the poll form fields and labels**, edit the s
 
 * **Step #3 (Note):** Don't add style rules directly there in the poll form builder but the name of a CSS class.
 
-* **Step #4:** You can place the CSS class either into the CSS file of your template or into the file "wp-content/plugins/cp-polls/css/stylepublic.css" located into the Polls CP plugin's folder.
+* **Step #4:** You can place the CSS class either into the CSS file of your template or into the file "wp-content/plugins/cp-polls/css/stylepublic.css" located into the CP Polls plugin's folder.
 
 **Examples:** Add a class named "specialclass" into the setting "Add CSS Layout Keywords" and add one of these CSS rules into the mentioned file: 
 
@@ -235,7 +231,7 @@ The votes received via the poll form are stored into the WordPress database tabl
 
 = Importing votes =  
 
-There is an option to import votes into the Polls CP plugin. That option is located below the votes list and is labeled "Import CSV".
+There is an option to import votes into the CP Polls plugin. That option is located below the votes list and is labeled "Import CSV".
 
 The votes can be imported in a comma separated CSV file. One record per line, one field per column. Don't use a header row with the field names.
 
@@ -269,12 +265,12 @@ In other versions of the plugin the following field types are also available: Nu
 When you click a field already added into the poll form builder area, you can edit its details and validation rules. The following properties are available:
 
  * **Field Label:** Label for the field in the public poll form and into the email.
- * **Field tag for the message:** In addition to the general %INFORMATION% tag, you can use this tag to show the field value into a specific tag of the email. More info at the WordPress Polls CP FAQ.
+ * **Field tag for the message:** In addition to the general %INFORMATION% tag, you can use this tag to show the field value into a specific tag of the email. More info at the WordPress CP Polls FAQ.
  * **Specific settings:** The settings depends of the field type.
  * **Validation rule:** The validation rules depends of the field type, the most common is "required".
  * **Predefined value:** Pre-filled value for the field, if any.
  * **Instructions for user:** This text will appear in a smaller form below the field. It's useful for giving instructions to the user.
- * **Add CSS layout keywords:** Customize the look & feel. More info at the WordPress Polls CP FAQ.
+ * **Add CSS layout keywords:** Customize the look & feel. More info at the WordPress CP Polls FAQ.
 
 
 == Screenshots ==
@@ -288,100 +284,17 @@ When you click a field already added into the poll form builder area, you can ed
 == Changelog ==
 
 = 1.0.1 =
-* First Polls CP stable version released.
+* First CP Polls stable version released.
 * Visual form builder included to design the polls
 * Fixed minor XSS vulnerabiliy in votes list
+
+
+== Upgrade Notice ==
 
 = 1.0.2 =
 * Compatible with latest WP versions
 * Bug fixed in the verification of limits per IP address
 * New feature to filter by both IP and Cookies
 * Fixed notices that appeared with WP_DEBUG in true
-* Fixed issue with tags
-* Fixed warning that appeared with PHP safe mode restrictions 
 
-= 1.0.3 = 
-* Fixed notices that appeared with WP_DEBUG in true
-* Fixed issues with tags that doesnt appear correctly in the listing page.
-* Update to sanitize posted data and escaping HTML
-
-= 1.0.4 = 
-* Update to avoid safe mode restriction warning.
-* Improved query security
-* Fixed notices that appeared with WP_DEBUG in true
-* Fixed issues related to the get_site_url when WP site not in the default
-* Compatible with the latest WordPress 4.2.x version
-
-= 1.0.5 =
-* Compatible with the WordPress 4.2.2 version
-* Fixed XSS vulnerability
-
-= 1.0.6 =
-* Compatible with the WordPress 4.2.3 version
-* Fixed issue related to the captcha image with zLib library
-* Fixed bug in cache function and added ID to results.
-* Fixed bug in the URLs used for Ajax calls.
-
-= 1.0.7 =
-* Compatible with the latest WordPress version
-* Updated H1 and H2 tags in admin area
-* Update to the submission process
-
-= 1.0.8 =
-* Tested and compatible with WordPress 4.4
-
-= 1.0.9 =
-* Added nonces and security improvements
-
-= 1.0.10 =
-* Tested in WP 4.5
-
-= 1.0.11 =
-* Script updates for WP 4.5
-
-= 1.0.12 =
-* Compatible with WP 4.6
-
-= 1.0.13 =
-* New poll settings/options
-
-= 1.0.14 =
-* Fixed POST encoding
-
-= 1.0.15 =
-* Slash encoding fix
-
-= 1.0.16 =
-* Fixed DB error on IPv6 networks
-
-= 1.0.17 =
-* Compatible with WordPress 4.7
-
-= 1.0.18 =
-* Multiple security improvements (data sanitization, use of nonces, use of SQL $wpdb->prepare)
-* New feature to display results via shortcode
-
-= 1.0.19 =
-* Additional data sanitization
-* Corrections enqueuing style files
-* Direct file access prevention 
-* Code opimizations and better error handling
-* Support links updated to point to the WordPress.org support page
-
-= 1.0.20 =
-* Optional review panel
-
-= 1.0.21 =
-* Fixed bug in review panel
-
-= 1.0.22 =
-* Better language support
-* Support point to online forum
-
-= 1.0.23 =
-* Tested and compatible with WordPress 4.8
-
-== Upgrade Notice ==
-
-= 1.0.23 =
-* Tested and compatible with WordPress 4.8
+Important note: If you are using the Professional version don't update via the WP dashboard but using your personal update link. Contact us if you need further information: http://wordpress.dwbooster.com/support

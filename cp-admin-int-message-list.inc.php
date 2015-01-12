@@ -12,27 +12,18 @@ global $wpdb;
 
 $message = "";
 
-if (isset($_GET['ld']) && $_GET['ld'] != '')
+if (isset($_GET['lu']) && $_GET['lu'] != '')
 {
-    $verify_nonce = wp_verify_nonce( $_GET['rsave'], 'cfpoll_update_actions_mlist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-     
-    $wpdb->query( $wpdb->prepare( 'DELETE FROM `'.$wpdb->prefix.$this->table_messages.'` WHERE id=%d', $_GET['ld'] ) );       
+    $wpdb->query('UPDATE `'.$wpdb->prefix.$this->table_messages.'` SET paid='.esc_sql($_GET["status"]).' WHERE id='.intval($_GET['lu']));           
+    $message = "Item updated";        
+}
+else if (isset($_GET['ld']) && $_GET['ld'] != '')
+{
+    $wpdb->query('DELETE FROM `'.$wpdb->prefix.$this->table_messages.'` WHERE id='.$_GET['ld']);       
     $message = "Item deleted";
 }
 else if (isset($_GET['import']) && $_GET['import'] == '1')
-{        
-    $verify_nonce = wp_verify_nonce( $_POST['rsave'], 'cfpoll_update_actions_mlist');
-    if (!$verify_nonce)
-    {
-        echo 'Error: Form cannot be authenticated (nonce failed). Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
-        return;
-    }
-        
+{    
     $form = json_decode($this->cleanJSON($this->get_option('form_structure', CP_POLLS_DEFAULT_form_structure)));
     $form = $form[0];    
     
@@ -43,9 +34,9 @@ else if (isset($_GET['import']) && $_GET['import'] == '1')
             $num = count($data);
             $row++;
             
-            $time  = strip_tags($data[0]);
-            $ip    = strip_tags($data[1]);
-            $email = strip_tags($data[2]);
+            $time  = $data[0];
+            $ip    = $data[1];
+            $email = $data[2];
             
             for ($c=3; $c < $num; $c++)
                 if (isset($form[$c-3]))
@@ -60,9 +51,7 @@ else if (isset($_GET['import']) && $_GET['import'] == '1')
                                    'notifyto' => $email,
                                    'data' => $formatted_data,
                                    'posted_data' => serialize($rowdata),
-                             ), 
-                                   array('%d','%s','%s','%s','%s','%s')
-                             );            
+                             ));            
         }
         fclose($handle);
     }    
@@ -70,7 +59,7 @@ else if (isset($_GET['import']) && $_GET['import'] == '1')
 }
 
 if ($this->item != 0)
-    $myform = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM '.$wpdb->prefix.$this->table_items .' WHERE id=%d', $this->item) );
+    $myform = $wpdb->get_results( 'SELECT * FROM '.$wpdb->prefix.$this->table_items .' WHERE id='.$this->item);
 
 
 $current_page = intval($_GET["p"]);
@@ -88,27 +77,30 @@ $total_pages = ceil(count($events) / $records_per_page);
 
 if ($message) echo "<div id='setting-error-settings_updated' class='updated settings-error'><p><strong>".$message."</strong></p></div>";
 
-$nonce = wp_create_nonce( 'cfpoll_update_actions_mlist' );
 
 ?>
 <script type="text/javascript">
+ function cp_updateMessageItem(id,status)
+ {    
+    document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&cal=<?php echo $_GET["cal"]; ?>&list=1&status='+status+'&lu='+id+'&r='+Math.random( );   
+ } 
  function cp_deleteMessageItem(id)
  {
     if (confirm('Are you sure that you want to delete this item?'))
     {        
-        document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&rsave=<?php echo $nonce; ?>&cal=<?php echo $_GET["cal"]; ?>&list=1&ld='+id+'&r='+Math.random();
+        document.location = 'options-general.php?page=<?php echo $this->menu_parameter; ?>&cal=<?php echo $_GET["cal"]; ?>&list=1&ld='+id+'&r='+Math.random();
     }
  }
 </script>
 <div class="wrap">
-<h1><?php echo $this->plugin_name; ?> - Message List</h1>
+<h2><?php echo $this->plugin_name; ?> - Message List</h2>
 
 <input type="button" name="backbtn" value="Back to items list..." onclick="document.location='admin.php?page=<?php echo $this->menu_parameter; ?>';">
 
 
 <div id="normal-sortables" class="meta-box-sortables">
  <hr />
- <h3>This message list is from: <?php if ($this->item != 0) echo htmlentities($myform[0]->form_name); else echo 'All forms'; ?></h3>
+ <h3>This message list is from: <?php if ($this->item != 0) echo $myform[0]->form_name; else echo 'All forms'; ?></h3>
 </div>
 
 
@@ -124,7 +116,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_mlist' );
    <?php
     $myrows = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_items );                                                                     
     foreach ($myrows as $item)  
-         echo '<option value="'.$item->id.'"'.(intval($item->id)==intval($this->item)?" selected":"").'>'.htmlentities($item->form_name).'</option>'; 
+         echo '<option value="'.$item->id.'"'.(intval($item->id)==intval($this->item)?" selected":"").'>'.$item->form_name.'</option>'; 
    ?>
     </select></nobr>
  <nobr><span class="submit"><input type="submit" name="ds" value="Filter" /></span> &nbsp; &nbsp; &nbsp; 
@@ -201,7 +193,6 @@ echo paginate_links(  array(
   
    <form name="CPImportForm" action="admin.php?page=CP_Polls&cal=<?php echo $this->item; ?>&list=1&import=1" method="post" enctype="multipart/form-data">
    <input type="file" name="importfile" />
-   <input type="hidden" name="rsave" value="<?php echo $nonce; ?>" />
    <input type="submit" name="pbuttonimport" value="Import"/>
    <p>Instructions: Comma separated CSV file. One record per line, one field per column. <strong>Don't use a header row with the field names</strong>.</p>
    <p>The first 3 columns into the CSV file are the <strong>time, IP address and email address</strong>, if you don't have this information then leave the first three columns empty. 
