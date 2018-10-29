@@ -14,7 +14,7 @@ class CP_POLLS_BaseClass {
     		if ($networkwide) {
     	                $old_blog = $wpdb->blogid;
     			// Get all blog ids
-    			$blogids = $wpdb->get_col($wpdb->prepare("SELECT blog_id FROM $wpdb->blogs"));
+    			$blogids = $wpdb->get_col( "SELECT blog_id FROM $wpdb->blogs" );
     			foreach ($blogids as $blog_id) {
     				switch_to_blog($blog_id);
     				$this->_install();
@@ -41,16 +41,28 @@ class CP_POLLS_BaseClass {
         return current_user_can('manage_options');
     }
     
-    function get_site_url()
+    function get_site_url($admin = false)
     {
-        $url = parse_url(get_site_url());
-        return rtrim($url["path"],"/");
+        $blog = get_current_blog_id();
+        if( $admin ) 
+            $url = get_admin_url( $blog );	
+        else 
+            $url = get_home_url( $blog );	
+        
+        $url = parse_url($url);
+        return rtrim(@$url["path"],"/");
     }
     
     
-    function get_FULL_site_url()
+    function get_FULL_site_url($admin = false)
     {
-        $url = parse_url(get_site_url());
+        $blog = get_current_blog_id();
+        if( $admin ) 
+            $url = get_admin_url( $blog );	
+        else 
+            $url = get_home_url( $blog );	
+        
+        $url = parse_url($url);
         $url = rtrim($url["path"],"/");
         $pos = strpos($url, "://");
         if ($pos === false)
@@ -91,11 +103,16 @@ class CP_POLLS_BaseClass {
         else
         {  
            $myrows = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_items." WHERE id=".$this->item );
-           $value = @$myrows[0]->$field;           
-           $this->option_buffered_item = $myrows[0];
-           $this->option_buffered_id  = $this->item;
+           if (count($myrows))
+           {
+               $value = @$myrows[0]->$field;           
+               $this->option_buffered_item = $myrows[0];
+               $this->option_buffered_id  = $this->item;
+           }
+           else 
+               $value = $default_value;    
         }
-        if ($value == '' && $this->option_buffered_item->form_structure == '')
+        if ($value == '' && @$this->option_buffered_item->form_structure == '')
             $value = $default_value;
         return $value;
     }

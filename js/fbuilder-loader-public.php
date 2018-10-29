@@ -73,8 +73,8 @@ fbuilderjQuery(function(){
 			    errorElement: "div",
 			    errorPlacement: function(e, element) 
 					{
-						if (element.hasClass('group'))
-							element = element.parent();
+						//if (element.hasClass('group'))
+							element = element.closest( '.dfield' )
 						e.insertBefore(element);
 						e.addClass('message'); // add a class to the wrapper
 						e.css('position', 'absolute');

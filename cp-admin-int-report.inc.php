@@ -6,12 +6,12 @@ if ( !is_admin() )
     exit;
 }
 
-$this->item = $_GET["cal"];
+$this->item = intval($_GET["cal"]);
 
 global $wpdb;
 
 if ($this->item != 0)
-    $myform = $wpdb->get_results( 'SELECT * FROM '.$wpdb->prefix.$this->table_items .' WHERE id='.$this->item);
+    $myform = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM '.$wpdb->prefix.$this->table_items .' WHERE id=%d', $this->item) );
 
 
 $current_page = intval($_GET["p"]);
@@ -94,16 +94,15 @@ else
     $form = array();
             
 ?>
-<link href="<?php echo plugins_url('css/style.css', __FILE__); ?>" type="text/css" rel="stylesheet" />   
 
 <div class="wrap">
-<h2><?php echo $this->plugin_name; ?> - Report</h2>
+<h1><?php echo $this->plugin_name; ?> - Report</h1>
 
 <input type="button" name="backbtn" value="Back to items list..." onclick="document.location='admin.php?page=<?php echo $this->menu_parameter; ?>';">
 
 <div id="normal-sortables" class="meta-box-sortables">
  <hr />
- <h3>This report is for: <?php if ($this->item != 0) echo $myform[0]->form_name; else echo 'All forms'; ?></h3>
+ <h3>This report is for: <?php if ($this->item != 0) echo htmlentities($myform[0]->form_name); else echo 'All forms'; ?></h3>
 </div>
 
 
@@ -120,7 +119,7 @@ else
    <?php
     $myrows = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_items );                                                                     
     foreach ($myrows as $item)  
-         echo '<option value="'.$item->id.'"'.(intval($item->id)==intval($this->item)?" selected":"").'>'.$item->form_name.'</option>'; 
+         echo '<option value="'.$item->id.'"'.(intval($item->id)==intval($this->item)?" selected":"").'>'.htmlentities($item->form_name).'</option>'; 
    ?>
     </select></nobr>
  <nobr><span class="submit"><input type="submit" name="ds" value="Filter" /></span> &nbsp; &nbsp; &nbsp; 
@@ -250,7 +249,7 @@ else
 var $ = jQuery.noConflict();
 $j(document).ready(function(){
 		    /////////////////////////canvas//////////////////////////
-		    $(window).load(function(){
+		    $(window).on('load',function(){
                 drawGraph($("#cardio1"), $("#cardiocontainer1"));
                 drawGraph($("#cardio2"), $("#cardiocontainer2"));
                 function drawGraph(canvas, canvasContainer)

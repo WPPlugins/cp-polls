@@ -6,6 +6,8 @@ if ( !is_admin() )
     exit;
 }
 
+$nonce = wp_create_nonce( 'cfpoll_update_actions_post' );
+
 $this->item = intval($_GET["cal"]);
     
 
@@ -17,13 +19,14 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
 
 ?>
 <div class="wrap">
-<h2><?php echo $this->plugin_name; ?></h2>
+<h1><?php echo $this->plugin_name; ?></h1>
 
 <input type="button" name="backbtn" value="Back to items list..." onclick="document.location='options-general.php?page=<?php echo $this->menu_parameter; ?>';">
 <br /><br />
 
 <form method="post" action="" name="cpformconf"> 
 <input name="<?php echo $this->prefix; ?>_post_options" type="hidden" value="1" />
+<input name="rsave" type="hidden" value="<?php echo $nonce; ?>" />
 <input name="<?php echo $this->prefix; ?>_id" type="hidden" value="<?php echo $this->item; ?>" />
 
    
@@ -45,6 +48,7 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
            <option value="3"<?php if ($option == '3') echo ' selected'; ?>>Both limits: one per IP address and Cookie</option>
            <option value="2"<?php if ($option == '2') echo ' selected'; ?>>Don't limit votes</option>
           </select>
+        <br ><span style=font-size:11px;">* Note: <a href="https://wordpress.dwbooster.com/forms/cp-polls#download">Professional version</a> also supports the option "<strong>One per WordPress logged in user - retricts votes to logged in users</strong>".</span>
         </td>
         </tr>
         <tr valign="top">
@@ -82,7 +86,47 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         <tr valign="top">
         <th scope="row">Thank you page (after voting, leave empty to don't redirect after voting)</th>
         <td><input type="text" name="fp_return_page" size="70" value="<?php echo esc_attr($this->get_option('fp_return_page', CP_POLLS_DEFAULT_fp_return_page)); ?>" /></td>
-        </tr>                           
+        </tr>   
+       <tr><td colspan="2"><hr /></td></tr>
+       <tr><td colspan="2">Note: The following settings fields are fully available only in the commercial versions of the plugin:</td></tr>
+        
+       <tr valign="top">
+        <th scope="row">Poll Status:</th>
+        <td>
+          <?php $option = $this->get_option('poll_status', ''); ?>
+          <select name="poll_status">
+            <option value="open"<?php if ($option == 'open' || $option == '') echo ' selected'; ?>>Open</option>            
+          </select>      * Closed polls don't allow new votes. Fully available in commercial version.
+        </td>
+        </tr>  
+                
+        <tr valign="top">
+        <th scope="row">Graphic layout:</th>
+        <td>
+          <?php $option = $this->get_option('poll_layout', 'vertical'); ?>
+          <select name="poll_layout">
+            <option value="horizontal"<?php if ($option == 'horizontal' || $option == '') echo ' selected'; ?>>Horizontal</option>            
+          </select>      * Horizontal or Vertical bars in the reports. Fully available in commercial version.
+        </td>
+        </tr>         
+        <tr valign="top">
+        <th scope="row">Display items with zero votes:</th>
+        <td>
+          <?php $option = $this->get_option('poll_zero_votes', 'false'); ?>
+          <select name="poll_zero_votes">
+            <option value="false"<?php if ($option == 'false') echo ' selected'; ?>>No</option>            
+          </select>           * Note: "Yes" is recommended for vertical layouts. Fully available in commercial version.
+        </td>
+        </tr> 
+        <tr valign="top">
+        <th scope="row">Sort results:</th>
+        <td>
+          <?php $option = $this->get_option('poll_sort', 'false'); ?>
+          <select name="poll_sort">
+            <option value="false"<?php if ($option == 'false') echo ' selected'; ?>>No</option>            
+          </select>   * Sort the bars or keep the default order. Fully available in commercial version.         
+        </td>
+        </tr>                                  
        </table>
        
   </div> 
@@ -96,22 +140,19 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         <p><STRONG>This version</STRONG> is designed to build classic <STRONG>polls based in radio-buttons</STRONG>.</p>
         <p>There are also commercial versions with more advanced form builders for creting forms with other features:</p>
         <ul>
-            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="http://wordpress.dwbooster.com/forms/cp-polls#download">CP Polls Pro</a> with a <strong>complete set of form fields</strong>, multi-page forms, etc...</li>
-            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="http://wordpress.dwbooster.com/forms/calculated-fields-form#download">Calculated Fields Form</a> for <strong>displaying calculations</strong> (ex: quote calculkators) based in the items selected in the form.</li>
-            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="http://wordpress.dwbooster.com/forms/contact-form-to-email#download">Contact Form to Email</a> for <strong>contact forms</strong> with reports.</li>
-            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="http://wordpress.dwbooster.com/forms/cp-contact-form-with-paypal#download">Contact Form with PayPal</a> for connecting the form to <strong>PayPal</strong> payments.</li>
+            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="https://wordpress.dwbooster.com/forms/cp-polls#download">CP Polls Pro</a> with a <strong>complete set of form fields</strong>, multi-page forms, etc...</li>
+            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="https://wordpress.dwbooster.com/forms/calculated-fields-form#download">Calculated Fields Form</a> for <strong>displaying calculations</strong> (ex: quote calculkators) based in the items selected in the form.</li>
+            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="https://wordpress.dwbooster.com/forms/contact-form-to-email#download">Contact Form to Email</a> for <strong>contact forms</strong> with reports.</li>
+            <li>- <a STYLE="FONT-WEIGHT:BOLD;" href="https://wordpress.dwbooster.com/forms/cp-contact-form-with-paypal#download">Contact Form with PayPal</a> for connecting the form to <strong>PayPal</strong> payments.</li>
      </div>
      
-     <input type="hidden" name="form_structure" id="form_structure" size="180" value="<?php echo str_replace('"','&quot;',str_replace("\r","",str_replace("\n","",esc_attr($this->cleanJSON($this->get_option('form_structure', CP_POLLS_DEFAULT_form_structure)))))); ?>" />
-     
-     <link href="<?php echo plugins_url('css/style.css', __FILE__); ?>" type="text/css" rel="stylesheet" />   
-     <link href="<?php echo plugins_url('css/cupertino/jquery-ui-1.8.20.custom.css', __FILE__); ?>" type="text/css" rel="stylesheet" />   
+     <input type="hidden" name="form_structure" id="form_structure" size="180" value="<?php echo str_replace('"','&quot;',str_replace("\r","",str_replace("\n","",esc_attr($this->cleanJSON($this->get_option('form_structure', CP_POLLS_DEFAULT_form_structure)))))); ?>" />     
         
         
      <script type="text/javascript">                 
        if (typeof jQuery === "undefined") {
-          document.write ("<"+"script type='text/javascript' src='http://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js'></"+"script>");
-          document.write ("<"+"script type='text/javascript' src='http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.20/jquery-ui.min.js'></"+"script>");
+          document.write ("<"+"script type='text/javascript' src='https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js'></"+"script>");
+          document.write ("<"+"script type='text/javascript' src='https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.20/jquery-ui.min.js'></"+"script>");
        }
        $easyFormQuery = jQuery.noConflict();
        if (typeof $easyFormQuery == 'undefined')
@@ -151,6 +192,10 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         {            
            var d=new Date();
            var f = document.cpformconf;    
+		   var cv_background = f.cv_background.value;
+		   cv_background = cv_background.replace('#','');
+		   var cv_border = f.cv_border.value;
+		   cv_border = cv_border.replace('#','');
            var qs = "&width="+f.cv_width.value;
            qs += "&height="+f.cv_height.value;
            qs += "&letter_count="+f.cv_chars.value;
@@ -158,8 +203,8 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
            qs += "&max_size="+f.cv_max_font_size.value;
            qs += "&noise="+f.cv_noise.value;
            qs += "&noiselength="+f.cv_noise_length.value;
-           qs += "&bcolor="+f.cv_background.value;
-           qs += "&border="+f.cv_border.value;
+           qs += "&bcolor="+cv_background;
+           qs += "&border="+cv_border;
            qs += "&font="+f.cv_font.options[f.cv_font.selectedIndex].value;
            qs += "&r="+(randcaptcha++);
            
@@ -215,9 +260,9 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         </tr>  
         <tr valign="top">
         <td colspan="2"> - The  <em>class="pbSubmit"</em> can be used to modify the button styles. <br />
-        - The styles can be applied into any of the CSS files of your theme or into the CSS file <em>"contact-form-to-email\css\stylepublic.css"</em>. <br />
+        - The styles can be applied into any of the CSS files of your theme or into the CSS file <em>"cp-polls\css\stylepublic.css"</em>. <br />
         - For further modifications the vote button is located at the end of the file <em>"cp-public-int.inc.php"</em>.<br />
-        - For general CSS styles modifications to the form and samples <a href="http://wordpress.dwbooster.com/faq/contact-form-to-email#q77" target="_blank">check this FAQ</a>.
+        - For general CSS styles modifications to the form and samples <a href="https://wordpress.dwbooster.com/faq/cp-polls#q213" target="_blank">check this FAQ</a>.
         </tr>
      </table>
   </div>    
@@ -360,7 +405,7 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         </tr>
         <tr valign="top">
         <th scope="row">Email field on the form</th>
-    <td><select id="cu_user_email_field" name="cu_user_email_field" def="<?php echo esc_attr($this->get_option('cu_user_email_field', CP_POLLS_DEFAULT_cu_user_email_field)); ?>"></select><br /><em> - Note: Not available in this version since the form builder doesn't contain the email field. <a href="http://wordpress.dwbooster.com/forms/cp-polls#download">Check other versions</a>.</em>
+    <td><select id="cu_user_email_field" name="cu_user_email_field" def="<?php echo esc_attr($this->get_option('cu_user_email_field', CP_POLLS_DEFAULT_cu_user_email_field)); ?>"></select><br /><em> - Note: Not available in this version since the form builder doesn't contain the email field. <a href="https://wordpress.dwbooster.com/forms/cp-polls#download">Check other versions</a>.</em>
         </td>
         </tr>             
         <tr valign="top">
@@ -433,9 +478,9 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
 
         <tr valign="top">
          <th scope="row">Background:</th>
-         <td><input type="text" name="cv_background" size="10" value="<?php echo esc_attr($this->get_option('cv_background', CP_POLLS_DEFAULT_cv_background)); ?>" onblur="generateCaptcha();" /></td>
+         <td><input type="color" name="cv_background" size="10" value="#<?php echo esc_attr($this->get_option('cv_background', CP_POLLS_DEFAULT_cv_background)); ?>" onchange="generateCaptcha();" /></td>
          <th scope="row">Border:</th>
-         <td><input type="text" name="cv_border" size="10" value="<?php echo esc_attr($this->get_option('cv_border', CP_POLLS_DEFAULT_cv_border)); ?>" onblur="generateCaptcha();" /></td>        
+         <td><input type="color" name="cv_border" size="10" value="#<?php echo esc_attr($this->get_option('cv_border', CP_POLLS_DEFAULT_cv_border)); ?>" onchange="generateCaptcha();" /></td>        
         </tr>    
         
         <tr valign="top">
@@ -527,7 +572,7 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
 <p class="submit"><input type="submit" name="submit" id="submit" class="button-primary" value="Save Changes"  /></p>
 
 
-[<a href="http://wordpress.dwbooster.com/support?product=cp-polls&ref=dashboard" target="_blank">Request Custom Modifications</a>] | [<a href="<?php echo $this->plugin_URL; ?>" target="_blank">Help</a>]
+[<a href="https://wordpress.org/support/plugin/cp-polls#new-post" target="_blank">Support</a>] | [<a href="<?php echo $this->plugin_URL; ?>" target="_blank">Documentation</a>]
 </form>
 </div>
 <script type="text/javascript">generateCaptcha();</script>

@@ -1,20 +1,20 @@
 <?php
 /*
-Plugin Name: CP Polls
-Plugin URI: http://wordpress.dwbooster.com/forms/cp-polls
+Plugin Name: Polls CP
+Plugin URI: https://wordpress.dwbooster.com/forms/cp-polls
 Description: Create classic polls and advanced polls with dependant questions.
-Version: 1.0.2
-Author: CodePeople.net
-Author URI: http://codepeople.net
+Version: 1.0.36
+Author: CodePeople
+Author URI: https://wordpress.dwbooster.com/forms/cp-polls
 License: GPL
 */
 
-define('CP_POLLS_DEFER_SCRIPTS_LOADING', (get_option('CP_POLLS_LOAD_SCRIPTS',"1") == "1"?true:false));
+define('CP_POLLS_DEFER_SCRIPTS_LOADING', (get_option('CP_POLLS_LOAD_SCRIPTS',"0") == "1"?true:false));
 
 define('CP_POLLS_DEFAULT_form_structure', '[[{"form_identifier":"","name":"fieldname1","shortlabel":"","index":0,"ftype":"fradio","userhelp":"","userhelpTooltip":false,"csslayout":"","title":"Select a Choice","layout":"one_column","required":true,"choiceSelected":"","showDep":false,"choices":["First Choice","Second Choice","Third Choice"],"choicesVal":["First Choice","Second Choice","Third Choice"],"choicesDep":[[],[],[]],"fBuild":{}}],[{"title":"Sample Poll","description":"Here is a sample question for the poll.","formlayout":"top_aligned","formtemplate":""}]]');
 define('CP_POLLS_DEFAULT_form_structure2', '[[{"form_identifier":"","name":"fieldname1","shortlabel":"","index":0,"ftype":"fradio","userhelp":"","userhelpTooltip":false,"csslayout":"","title":"Do you like this plugin?","layout":"one_column","required":true,"choiceSelected":"","showDep":true,"choices":["Yes","No"],"choicesVal":["Yes","No"],"choicesDep":[["fieldname2"],["fieldname3"]],"fBuild":{}},{"form_identifier":"","name":"fieldname2","shortlabel":"","index":1,"ftype":"fradio","userhelp":"","userhelpTooltip":false,"csslayout":"","title":"Please select why you like this plugin?","layout":"one_column","required":true,"choiceSelected":"","showDep":false,"choices":["The drag and drop form builder","The reports","The availability of mutliple features"],"choicesVal":["The drag and drop form builder","The reports","The availability of mutliple features"],"choicesDep":[[],[],[]],"fBuild":{}},{"form_identifier":"","name":"fieldname3","shortlabel":"","index":2,"ftype":"fradio","userhelp":"","userhelpTooltip":false,"csslayout":"","title":"Please select why you don\'t like this plugin?","layout":"one_column","required":true,"choiceSelected":"","showDep":false,"choices":["I want more features","Form builder isn\'t enough","More reports needed"],"choicesVal":["I want more features","Form builder isn\'t enough","More reports needed"],"choicesDep":[[],[],[]],"fBuild":{}}],[{"title":"Poll with dependent/cascade fields","description":"Sample poll: Plugin evaluation. Note that this poll is just a sample, <b>the results won\'t be sent</b> to the developers.","formlayout":"top_aligned","formtemplate":""}]]');
 
-define('CP_POLLS_POLL_LIMIT', '0');
+define('CP_POLLS_POLL_LIMIT', '2');
 define('CP_POLLS_POLL_PRIVATE_REPORTS', 'false');
 define('CP_POLLS_POLL_SEE_RESULTS', 'true');
 define('CP_POLLS_POLL_TEXT_SEERES', 'See results');
@@ -57,6 +57,8 @@ define('CP_POLLS_DEFAULT_cv_background', 'ffffff');
 define('CP_POLLS_DEFAULT_cv_border', '000000');
 define('CP_POLLS_DEFAULT_cv_text_enter_valid_captcha', 'Please enter a valid captcha code.');
 
+require_once 'banner.php';
+$codepeople_promote_banner_plugins[ 'cp-polls' ] = array( 'plugin_name' => 'CP Polls', 'plugin_url'  => 'https://wordpress.org/support/plugin/cp-polls/reviews/#new-post');
 
 /* initialization / install */
 
@@ -69,12 +71,49 @@ register_activation_hook(__FILE__, array($cp_plugin,'install') );
 add_action( 'media_buttons', array($cp_plugin, 'insert_button'), 11);
 add_action( 'init', array($cp_plugin, 'data_management'));
 
+function cppolls_plugin_init() {
+   load_plugin_textdomain( 'cppolls', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
+   $ao_options = get_option('autoptimize_js_exclude',"seal.js, js/jquery/jquery.js");
+   if (!strpos($ao_options,'stringify.js'))
+      update_option('autoptimize_js_exclude',"jQuery.stringify.js,jquery.validate.js,".$ao_options);
+}
+add_action('plugins_loaded', 'cppolls_plugin_init');
+
+//START: activation redirection 
+function cppolls_activation_redirect( $plugin ) {
+    if(
+        $plugin == plugin_basename( __FILE__ ) &&
+        (!isset($_POST["action"]) || $_POST["action"] != 'activate-selected') &&
+        (!isset($_POST["action2"]) || $_POST["action2"] != 'activate-selected') 
+      )
+    {
+        exit( wp_redirect( admin_url( 'admin.php?page=CP_Polls' ) ) );
+    }
+}
+add_action( 'activated_plugin', 'cppolls_activation_redirect' );
+//END: activation redirection 
+
 if ( is_admin() ) {    
     add_action('admin_enqueue_scripts', array($cp_plugin,'insert_adminScripts'), 1);    
     add_filter("plugin_action_links_".plugin_basename(__FILE__), array($cp_plugin,'plugin_page_links'));   
     add_action('admin_menu', array($cp_plugin,'admin_menu') );
 } else {    
     add_shortcode( $cp_plugin->shorttag, array($cp_plugin, 'filter_content') );    
-}  
+} 
+
+// optional opt-in deactivation feedback
+require_once 'cp-feedback.php'; 
+
+// code for compatibility with third party scripts
+add_filter('option_sbp_settings', 'cppolls_sbp_fix_conflict' );
+function cppolls_sbp_fix_conflict($option)
+{
+    if(!is_admin())
+    {
+       if(is_array($option) && isset($option['jquery_to_footer'])) 
+           unset($option['jquery_to_footer']);
+    }
+    return $option;
+}
 
 ?>

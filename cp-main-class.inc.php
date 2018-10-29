@@ -5,7 +5,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
     private $menu_parameter = 'CP_Polls';
     private $prefix = 'CP_Polls';
     private $plugin_name = 'CP Polls';
-    private $plugin_URL = 'http://wordpress.dwbooster.com/forms/cp-polls';
+    private $plugin_URL = 'https://wordpress.dwbooster.com/forms/cp-polls';
     protected $table_items = "cppolls_forms";
     private $table_messages = "cppolls_messages";
     private $print_counter = 1;
@@ -16,6 +16,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
     function _install() {
         global $wpdb;
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+        
+        $charset_collate = $wpdb->get_charset_collate();
 
         $results = $wpdb->get_results("SHOW TABLES LIKE '".$wpdb->prefix.$this->table_messages."'");
         if (!count($results))
@@ -24,12 +26,12 @@ class CP_Polls extends CP_POLLS_BaseClass {
                 id mediumint(9) NOT NULL AUTO_INCREMENT,
                 formid INT NOT NULL,
                 time datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
-                ipaddr VARCHAR(32) DEFAULT '' NOT NULL,
+                ipaddr VARCHAR(250) DEFAULT '' NOT NULL,
                 notifyto VARCHAR(250) DEFAULT '' NOT NULL,
-                data text,
-                posted_data text,
+                data mediumtext,
+                posted_data mediumtext,
                 UNIQUE KEY id (id)
-            );";
+            ) ".$charset_collate.";";
             $wpdb->query($sql);
         }
 
@@ -41,7 +43,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
                  form_name VARCHAR(250) DEFAULT '' NOT NULL,
 
-                 form_structure text,
+                 form_structure mediumtext,
 
                  poll_limit VARCHAR(10) DEFAULT '' NOT NULL,
                  poll_private_reports VARCHAR(10) DEFAULT '' NOT NULL,
@@ -100,7 +102,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                  cv_text_enter_valid_captcha VARCHAR(250) DEFAULT '' NOT NULL,
 
                  UNIQUE KEY id (id)
-            );";
+            ) ".$charset_collate.";";
             $wpdb->query($sql);
         }
 
@@ -234,18 +236,19 @@ class CP_Polls extends CP_POLLS_BaseClass {
         global $wpdb;
         extract( shortcode_atts( array(
     		                           'id' => '',
+    		                           'results' => '',
     	                        ), $atts ) );
         if ($id != '')
-            $this->item = $id;
+            $this->item = intval($id);
         ob_start();
-        $this->insert_public_item();
+        $this->insert_public_item($results);
         $buffered_contents = ob_get_contents();
         ob_end_clean();
         return $buffered_contents;
     }
 
 
-    function insert_public_item() {
+    function insert_public_item($results) {
         global $wpdb;
         
         $previous_label = $this->get_option('vs_text_previousbtn', 'Previous');
@@ -285,6 +288,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
             wp_enqueue_script( "jquery-ui-core" );
             wp_enqueue_script( "jquery-ui-datepicker" );
         }
+        wp_enqueue_style('cppolls-stylepublic', plugins_url('css/stylepublic.css', __FILE__) );
+        wp_enqueue_style('cppolls-jcupertino', plugins_url('css/cupertino/jquery-ui-1.8.20.custom.css', __FILE__) );
         ?>
         <script type="text/javascript">
          function <?php echo $this->prefix; ?>_pform_doValidate<?php echo '_'.$this->print_counter; ?>(form)
@@ -293,9 +298,9 @@ class CP_Polls extends CP_POLLS_BaseClass {
             document.<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>.cp_ref_page.value = document.location;
             $dexQuery = jQuery.noConflict();<?php if ($this->get_option('cv_enable_captcha', CP_POLLS_DEFAULT_cv_enable_captcha) != 'false') { ?>
             if (document.<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>.hdcaptcha_<?php echo $this->prefix; ?>_post.value == '') { setTimeout( "<?php echo $this->prefix; ?>_cerror<?php echo '_'.$this->print_counter; ?>()", 100); return false; }
-            var result = $dexQuery.ajax({ type: "GET", url: "<?php echo $this->get_site_url(); ?>?ps=<?php echo '_'.$this->print_counter; ?>&<?php echo $this->prefix; ?>_pform_process=2&inAdmin=1&ps=<?php echo '_'.$this->print_counter; ?>&hdcaptcha_<?php echo $this->prefix; ?>_post="+document.<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>.hdcaptcha_<?php echo $this->prefix; ?>_post.value, async: false }).responseText;
+            var result = $dexQuery.ajax({ type: "GET", url: "<?php echo $this->get_site_url(); ?>/?ps=<?php echo '_'.$this->print_counter; ?>&<?php echo $this->prefix; ?>_pform_process=2&inAdmin=1&ps=<?php echo '_'.$this->print_counter; ?>&hdcaptcha_<?php echo $this->prefix; ?>_post="+document.<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>.hdcaptcha_<?php echo $this->prefix; ?>_post.value, async: false }).responseText;
             if (result.indexOf("captchafailed") != -1) {
-                $dexQuery("#captchaimg<?php echo '_'.$this->print_counter; ?>").attr('src', $dexQuery("#captchaimg<?php echo '_'.$this->print_counter; ?>").attr('src')+'&'+Date());
+                $dexQuery("#captchaimg<?php echo '_'.$this->print_counter; ?>").attr('src', $dexQuery("#captchaimg<?php echo '_'.$this->print_counter; ?>").attr('src')+'&'+Math.floor((Math.random() * 99999) + 1));
                 setTimeout( "<?php echo $this->prefix; ?>_cerror<?php echo '_'.$this->print_counter; ?>()", 100);
                 return false;
             } else <?php } ?>
@@ -313,17 +318,14 @@ class CP_Polls extends CP_POLLS_BaseClass {
 	                $dexQuery("#<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>").find("input:checkbox,input:radio").each(function(){	            
 	        	    	    $dexQuery(this).val($dexQuery(this).attr("vt"));
 	                });
-	        		$dexQuery("#<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>").find( '.ignore' ).parents( '.fields' ).remove();
-	        	
-	        	/** submit here */
-	        	////
-	        	$dexQuery( "#<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>" ).find(".pbSubmit").removeClass("pbSubmit").html('<div class="spinner"><div class="rect1"></div><div class="rect2"></div><div class="rect3"></div><div class="rect4"></div><div class="rect5"></div></div>');
-                //return false;
-	        
+	        		$dexQuery("#<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>").find( '.ignore' ).parents( '.fields' ).remove();	        	
+	        	/** submit here */	        	
+	        	$dexQuery( "#<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>" ).find(".pbSubmit").removeClass("pbSubmit").html('<div class="spinner"><div class="rect1"></div><div class="rect2"></div><div class="rect3"></div><div class="rect4"></div><div class="rect5"></div></div>');                
+	            document.getElementById("form_structure<?php echo '_'.$this->print_counter; ?>").value = '';    
 	        	$dexQuery.ajax({
                         type: "POST",
                         async: true,
-                        url: '<?php $this->get_site_url(); ?>',
+                        url: '<?php echo $this->get_site_url(); ?>/',
                         data: $dexQuery( "#<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>" ).serialize()
                       }) .done(function( msg ) {                       <?php if ($this->get_option('fp_return_page', CP_POLLS_DEFAULT_fp_return_page) != '') { ?>
                          document.location = '<?php echo str_replace("'","\'",$this->get_option('fp_return_page', CP_POLLS_DEFAULT_fp_return_page)); ?>';
@@ -339,7 +341,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
             $dexQuery.ajax({
                         type: "POST",
                         async: true,
-                        url: '<?php $this->get_site_url(); ?>',
+                        url: '<?php echo $this->get_site_url(); ?>/',
                         data: {<?php echo $this->prefix; ?>_loadresults: "1", <?php echo $this->prefix; ?>_id: "<?php echo $this->item; ?>"}
                       }) .done(function( msg ) {                                                
                          $dexQuery( "#<?php echo $this->prefix; ?>_pform<?php echo '_'.$this->print_counter; ?>" ).hide();
@@ -358,7 +360,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         if (!CP_POLLS_DEFER_SCRIPTS_LOADING)
         {
             $prefix_ui = '';
-            if (file_exists(dirname( __FILE__ ).'/../../../wp-includes/js/jquery/ui/jquery.ui.core.min.js'))
+            if (@file_exists(dirname( __FILE__ ).'/../../../wp-includes/js/jquery/ui/jquery.ui.core.min.js'))
                 $prefix_ui = 'jquery.ui.';             
             // This code won't be used in most cases. This code is for preventing problems in wrong WP themes and conflicts with third party plugins.
             ?>
@@ -386,11 +388,11 @@ class CP_Polls extends CP_POLLS_BaseClass {
     /* Code for the admin area */
 
     public function plugin_page_links($links) {
-        $customAdjustments_link = '<a href="http://wordpress.dwbooster.com/contact-us">'.__('Request custom changes').'</a>';
+        $customAdjustments_link = '<a href="https://wordpress.org/support/plugin/cp-polls#new-post">'.__('Support','cppolls').'</a>';
     	array_unshift($links, $customAdjustments_link);
-        $settings_link = '<a href="options-general.php?page='.$this->menu_parameter.'">'.__('Settings').'</a>';
+        $settings_link = '<a href="options-general.php?page='.$this->menu_parameter.'">'.__('Settings','cppolls').'</a>';
     	array_unshift($links, $settings_link);
-    	$help_link = '<a href="'.$this->plugin_URL.'">'.__('Help').'</a>';
+    	$help_link = '<a href="'.$this->plugin_URL.'">'.__('Help','cppolls').'</a>';
     	array_unshift($links, $help_link);
     	return $links;
     }
@@ -404,7 +406,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
 
     function insert_button() {
-        print '<a href="javascript:send_to_editor(\'[CP_POLLS]\');" title="'.__('Insert').' '.$this->plugin_name.'"><img hspace="5" src="'.plugins_url('/images/cp_form.gif', __FILE__).'" alt="'.__('Insert').' '.$this->plugin_name.'" /></a>';
+        print '<a href="javascript:send_to_editor(\'[CP_POLLS]\');" title="'.__('Insert','cppolls').' '.$this->plugin_name.'"><img hspace="5" src="'.plugins_url('/images/cp_form.gif', __FILE__).'" alt="'.__('Insert','cppolls').' '.$this->plugin_name.'" /></a>';
     }
 
 
@@ -412,8 +414,10 @@ class CP_Polls extends CP_POLLS_BaseClass {
         global $wpdb;
         if ($this->get_param("cal"))
         {
-            $this->item = $this->get_param("cal");
-            if ($this->get_param("list") == '1')
+            $this->item = intval($this->get_param("cal"));
+            if (isset($_GET["edit"]) && $_GET["edit"] == '1')
+                @include_once dirname( __FILE__ ) . '/cp_admin_int_edition.inc.php';
+            else if ($this->get_param("list") == '1')
                 @include_once dirname( __FILE__ ) . '/cp-admin-int-message-list.inc.php';
             else if ($this->get_param("report") == '1')
                 @include_once dirname( __FILE__ ) . '/cp-admin-int-report.inc.php';
@@ -422,7 +426,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         }
         else if ($this->get_param("page") == $this->menu_parameter.'_upgrade')
         {
-            echo("Redirecting to upgrade page...<script type='text/javascript'>document.location='http://wordpress.dwbooster.com/forms/cp-polls#download';</script>");
+            echo("Redirecting to upgrade page...<script type='text/javascript'>document.location='https://wordpress.dwbooster.com/forms/cp-polls#download';</script>");
             exit;
         }   
         else
@@ -436,7 +440,12 @@ class CP_Polls extends CP_POLLS_BaseClass {
             wp_deregister_script('query-stringify');
             wp_register_script('query-stringify', plugins_url('/js/jQuery.stringify.js', __FILE__));
             wp_enqueue_script( $this->prefix.'_builder_script', plugins_url('/js/fbuilder-loader-admin.php', __FILE__),array("jquery","jquery-ui-core","jquery-ui-sortable","jquery-ui-tabs","jquery-ui-droppable","jquery-ui-button","query-stringify","jquery-ui-datepicker") );
-            wp_enqueue_style('jquery-style', 'http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.2/themes/smoothness/jquery-ui.css');
+            wp_enqueue_style('jquery-style', 'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.2/themes/smoothness/jquery-ui.css');
+            if ($this->get_param("cal"))
+            {
+                wp_enqueue_style('cppolls-stylecss', plugins_url('css/style.css', __FILE__));
+                wp_enqueue_style('cppolls-cupertinocss', plugins_url('css/cupertino/jquery-ui-1.8.20.custom.css', __FILE__));     
+            }
         }
         if( 'post.php' != $hook  && 'post-new.php' != $hook )
             return;
@@ -450,46 +459,48 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
         $this->check_reports();
 
-        if ($this->get_param($this->prefix.'_encodingfix') == '1')
-        {
-            $wpdb->query('alter table '.$wpdb->prefix.$this->table_items.' convert to character set utf8 collate utf8_unicode_ci;');
-            $wpdb->query('alter table '.$wpdb->prefix.$this->table_messages.' convert to character set utf8 collate utf8_unicode_ci;');
-            echo 'Ok, encoding fixed.';
-            exit;
-        }
-
         if ($this->get_param($this->prefix.'_captcha') == 'captcha' )
         {
-            @include_once dirname( __FILE__ ) . '/captcha/captcha.php';
+            include_once dirname( __FILE__ ) . '/captcha/captcha.php';
             exit;
         }
 
         if ($this->get_param($this->prefix.'_loadresults') == '1' )
         {
-            $this->item = $this->get_param($this->prefix.'_id');
-            $this->print_poll_results();
+            $this->item = intval($this->get_param($this->prefix.'_id'));
+            if ($this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS) == 'false')
+                $this->print_poll_results();
+            else 
+                echo $this->get_option('poll_text_private', CP_POLLS_POLL_TEXT_PRIVATE); 
             exit;
         }
 
-        if ($this->get_param($this->prefix.'_csv') && is_admin() )
+        if ($this->get_param($this->prefix.'_csv') && is_admin() && current_user_can('edit_pages') )
         {
             $this->export_csv();
             return;
         }
 
-        if ( $this->get_param($this->prefix.'_post_options') && is_admin() )
+        if ( $this->get_param($this->prefix.'_post_options') && is_admin() && current_user_can('edit_pages') )
         {
             $this->save_options();
             return;
         }
+    
+        if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST['CP_POLLS_post_edition'] ) && is_admin() )
+        {
+            $this->save_edition();
+            return;
+        }  
+    
 
     	if ( 'POST' != $_SERVER['REQUEST_METHOD'] || ! isset( $_POST[$this->prefix.'_pform_process'] ) )
     	    if ( 'GET' != $_SERVER['REQUEST_METHOD'] || !isset( $_GET['hdcaptcha_'.$this->prefix.'_post'] ) )
     		    return;
 
-        if ($this->get_param($this->prefix.'_id')) $this->item = $this->get_param($this->prefix.'_id');
+        if ($this->get_param($this->prefix.'_id')) $this->item = intval($this->get_param($this->prefix.'_id'));
 
-        @session_start();
+        if (function_exists('session_start')) @session_start();
         if (isset($_GET["ps"])) $sequence = $_GET["ps"]; else if (isset($_POST["cp_pform_psequence"])) $sequence = $_POST["cp_pform_psequence"];
         if (
                ($this->get_option('cv_enable_captcha', CP_POLLS_DEFAULT_cv_enable_captcha) != 'false') &&
@@ -542,8 +553,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
         foreach ($_POST as $item => $value)
             if (isset($fields[str_replace($sequence,'',$item)]))
             {
-                $buffer .= $fields[str_replace($sequence,'',$item)] . ": ". (is_array($value)?(implode(", ",$value)):($value)) . "\n\n";
-                $params[str_replace($sequence,'',$item)] = $value;
+                $buffer .= $fields[str_replace($sequence,'',$item)] . ": ". htmlspecialchars ((is_array($value)?(implode(", ",$value)):($value))) . "\n\n";
+                $params[str_replace($sequence,'',$item)] = (is_array($value)?$value:htmlspecialchars($value));
             }
 
         foreach ($_FILES as $item => $value)
@@ -562,19 +573,22 @@ class CP_Polls extends CP_POLLS_BaseClass {
         $buffer_A = $buffer;
 
         // insert into database
-        //---------------------------
+        //---------------------------        
         $to = $this->get_option('cu_user_email_field', CP_POLLS_DEFAULT_cu_user_email_field);
         $rows_affected = $wpdb->insert( $wpdb->prefix.$this->table_messages, array( 'formid' => $this->item,
                                                                                     'time' => current_time('mysql'),
                                                                                     'ipaddr' => $_SERVER['REMOTE_ADDR'],
-                                                                                    'notifyto' => @$_POST[$to.$sequence],
+                                                                                    'notifyto' => (@$_POST[$to.$sequence]?$_POST[$to.$sequence]:''),
                                                                                     'posted_data' => serialize($params),
                                                                                     'data' =>$buffer_A
-                                                                                   ) );
+                                                                                   ) ,
+                                                                                    array('%d','%s','%s','%s','%s','%s')
+                                                                                   );
         if (!$rows_affected)
         {
             echo 'Error saving data! Please try again.';
             echo '<br /><br />Error debug information: '.mysql_error();
+            echo '<br /><br />If the error persists contact support service at https://wordpress.org/support/plugin/cp-polls#new-post';
             exit;
         }
 
@@ -600,8 +614,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
             return false;
         
         if ($limit == '1' || $limit == '3')
-        {
-            $events = $wpdb->get_results( "SELECT id FROM ".$wpdb->prefix.$this->table_messages." WHERE formid=".$this->item." AND ipaddr='".esc_sql($_SERVER["REMOTE_ADDR"])."'" );
+        {   
+            $events = $wpdb->get_results( $wpdb->prepare( "SELECT id FROM ".$wpdb->prefix.$this->table_messages." WHERE formid=%d AND ipaddr=%s", $this->item, $_SERVER["REMOTE_ADDR"] ) );
             if ($limit != '3' || count($events) > 0)
                  return count($events);     
         }
@@ -622,28 +636,32 @@ class CP_Polls extends CP_POLLS_BaseClass {
         $fobjects = array();
         foreach ($form as $item) 
             $fobjects[$item->name] = $item->title;
-       
-        $events = $wpdb->get_results( "SELECT ipaddr,time,notifyto,posted_data FROM ".$wpdb->prefix.$this->table_messages." WHERE formid=".$this->item." ORDER BY `time` DESC" );
+               
+        $events = $wpdb->get_results( $wpdb->prepare( "SELECT ipaddr,time,notifyto,posted_data FROM ".$wpdb->prefix.$this->table_messages." WHERE formid=%d ORDER BY `time` DESC", $this->item ) );
 
         // general initialization
         $fields = array();
         foreach ($events as $item)
         {
             $params = unserialize($item->posted_data);
-            foreach ($params as $param => $value)
-                if (strlen($value) < 100)
-                {
-                    if (!isset($fields[$param]["k".$value]))
-                        $fields[$param]["k".$value] = 0;
-                    @$fields[$param]["k".$value]++;    
-                }    
+            if (is_array($params))
+                foreach ($params as $param => $value)
+                    if (strlen($value) < 100)
+                    {
+                        if (is_array($value))
+                            $value = implode (",", $value); 
+                        if (!isset($fields[$param]["k".$value]))
+                            $fields[$param]["k".$value] = 0;
+                        @$fields[$param]["k".$value]++;    
+                    }    
         }
         if ($form_setup[1][0]->title != '')
             echo '<h1>'.$form_setup[1][0]->title.'</h1>';
+        $counter = 0;   
         foreach ($fields as $fieldname => $arr) 
             if (is_array($arr) && count($arr) > 0)
             {
-                echo '<div class="cpbox"><div class="cpquestion">'.$fobjects[$fieldname].'</div>';
+                echo '<div class="cpbox" id="cpres'.$counter.'"><div class="cpquestion">'.$fobjects[$fieldname].'</div>';
                 arsort($arr, SORT_NUMERIC);
                 $total = 0;
                 $totalsize = 100;
@@ -681,9 +699,10 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
         global $wpdb;
 
-        $myrows = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_messages." WHERE id=".$itemnumber );
+        $myrows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM ".$wpdb->prefix.$this->table_messages." WHERE id=%d", $itemnumber ) );
 
-        $mycalendarrows = $wpdb->get_results( 'SELECT * FROM '.$wpdb->prefix.$this->table_items.' WHERE `id`='.$myrows[0]->formid);
+
+        $mycalendarrows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM '.$wpdb->prefix.$this->table_items.' WHERE `id`=%d', $myrows[0]->formid ) );
 
         $this->item = $myrows[0]->formid;
 
@@ -757,8 +776,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
         // 2- Send copy to user
         //---------------------------
         $to = $this->get_option('cu_user_email_field', CP_POLLS_DEFAULT_cu_user_email_field);
-        $_POST[$to] = $myrows[0]->notifyto;
-        if ((trim($_POST[$to]) != '' || $payer_email != '') && 'true' == $this->get_option('cu_enable_copy_to_user', CP_POLLS_DEFAULT_cu_enable_copy_to_user))
+        $recipient = $myrows[0]->notifyto;
+        if ((trim($recipient) != '' || $payer_email != '') && 'true' == $this->get_option('cu_enable_copy_to_user', CP_POLLS_DEFAULT_cu_enable_copy_to_user))
         {
             if ('html' == $this->get_option('cu_emailformat', CP_POLLS_DEFAULT_email_format))
                 $message = str_replace('<%INFO%>',str_replace("\n","<br />",str_replace('<','&lt;',$buffer_A)).'</pre>',$this->get_option('cu_message', CP_POLLS_DEFAULT_cu_message));
@@ -775,12 +794,12 @@ class CP_Polls extends CP_POLLS_BaseClass {
             $subject = str_replace('<%itemnumber%>',$itemnumber,$subject);
                     
             if ('html' == $this->get_option('cu_emailformat', CP_POLLS_DEFAULT_email_format)) $content_type = "Content-Type: text/html; charset=utf-8\n"; else $content_type = "Content-Type: text/plain; charset=utf-8\n";
-            if ($_POST[$to] != '')
-                wp_mail(trim($_POST[$to]), $subject, $message,
+            if ($recipient != '')
+                wp_mail(trim($recipient), $subject, $message,
                         "From: \"$from\" <".$from.">\r\n".
                         $content_type.
                         "X-Mailer: PHP/" . phpversion());
-            if ($_POST[$to] != $payer_email && $payer_email != '')
+            if ($recipient != $payer_email && $payer_email != '')
                 wp_mail(trim($payer_email), $subject, $message,
                         "From: \"$from\" <".$from.">\r\n".
                         $content_type.
@@ -790,13 +809,36 @@ class CP_Polls extends CP_POLLS_BaseClass {
     }
 
 
+    function save_edition()
+    {
+        foreach ($_POST as $item => $value)
+            if (!is_array($value))
+                $_POST[$item] = stripcslashes($value);        
+        if (substr_count($_POST['editionarea'],"\\\""))
+            $_POST["editionarea"] = stripcslashes($_POST["editionarea"]);
+        if ($_POST["cfwpp_edit"] == 'js')   
+            update_option('CP_POLLS_JS', base64_encode($_POST["editionarea"]));  
+        else if ($_POST["cfwpp_edit"] == 'css')  
+            update_option('CP_POLLS_CSS', base64_encode($_POST["editionarea"]));  
+    }
+    
+    
     function save_options()
     {
         global $wpdb;
-        $this->item = $_POST[$this->prefix."_id"];
+        
+        $verify_nonce = wp_verify_nonce( $_POST['rsave'], 'cfpoll_update_actions_post');
+        if (!$verify_nonce)
+        {
+            echo 'Error: Form cannot be authenticated. Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
+            return;
+        }
+            
+        $this->item = intval($_POST[$this->prefix."_id"]);
 
-        foreach ($_POST as $item => $value)
-            $_POST[$item] = stripcslashes($value);
+        if (substr_count($_POST['form_structure'],"\\") > 30)
+            foreach ($_POST as $item => $value)
+                $_POST[$item] = stripcslashes($value);
 
         $this->add_field_verify($wpdb->prefix.$this->table_items, "poll_limit", "VARCHAR(10)");
         $this->add_field_verify($wpdb->prefix.$this->table_items, "poll_private_reports", "VARCHAR(10)");
@@ -804,67 +846,69 @@ class CP_Polls extends CP_POLLS_BaseClass {
         $this->add_field_verify($wpdb->prefix.$this->table_items, "poll_text_seeres", "VARCHAR(250)");
         $this->add_field_verify($wpdb->prefix.$this->table_items, "poll_text_private", "VARCHAR(250)");     
         $this->add_field_verify($wpdb->prefix.$this->table_items, "poll_text_votes", "VARCHAR(250)");  
-
-        $data = array(
-                      'form_structure' => $_POST['form_structure'],
-
-                      'poll_limit' => $_POST['poll_limit'],
-                      'poll_private_reports' => $_POST['poll_private_reports'],
-                      'poll_see_results' => $_POST['poll_see_results'],
-                      'poll_text_seeres' => $_POST['poll_text_seeres'],
-                      'poll_text_private' => $_POST['poll_text_private'],
-                      'poll_text_votes' => $_POST['poll_text_votes'],
-
-                      'fp_from_email' => $_POST['fp_from_email'],
-                      'fp_destination_emails' => $_POST['fp_destination_emails'],
-                      'fp_subject' => $_POST['fp_subject'],
-                      'fp_inc_additional_info' => $_POST['fp_inc_additional_info'],
-                      'fp_return_page' => $_POST['fp_return_page'],
-                      'fp_message' => $_POST['fp_message'],
-                      'fp_emailformat' => $_POST['fp_emailformat'],
-
-                      'cu_enable_copy_to_user' => $_POST['cu_enable_copy_to_user'],
-                      'cu_user_email_field' => @$_POST['cu_user_email_field'],
-                      'cu_subject' => $_POST['cu_subject'],
-                      'cu_message' => $_POST['cu_message'],
-                      'cu_emailformat' => $_POST['cu_emailformat'],
-                      'fp_emailfrommethod' => $_POST['fp_emailfrommethod'],
-
-                      'vs_use_validation' => $_POST['vs_use_validation'],
-                      'vs_text_is_required' => $_POST['vs_text_is_required'],
-                      'vs_text_is_email' => $_POST['vs_text_is_email'],
-                      'vs_text_datemmddyyyy' => $_POST['vs_text_datemmddyyyy'],
-                      'vs_text_dateddmmyyyy' => $_POST['vs_text_dateddmmyyyy'],
-                      'vs_text_number' => $_POST['vs_text_number'],
-                      'vs_text_digits' => $_POST['vs_text_digits'],
-                      'vs_text_max' => $_POST['vs_text_max'],
-                      'vs_text_min' => $_POST['vs_text_min'],
-                      'vs_text_submitbtn' => $_POST['vs_text_submitbtn'],
-                      'vs_text_previousbtn' => $_POST['vs_text_previousbtn'],
-                      'vs_text_nextbtn' => $_POST['vs_text_nextbtn'],
-
-                      'rep_enable' => $_POST['rep_enable'],
-                      'rep_days' => $_POST['rep_days'],
-                      'rep_hour' => $_POST['rep_hour'],
-                      'rep_emails' => $_POST['rep_emails'],
-                      'rep_subject' => $_POST['rep_subject'],
-                      'rep_emailformat' => $_POST['rep_emailformat'],
-                      'rep_message' => $_POST['rep_message'],
-
-                      'cv_enable_captcha' => $_POST['cv_enable_captcha'],
-                      'cv_width' => $_POST['cv_width'],
-                      'cv_height' => $_POST['cv_height'],
-                      'cv_chars' => $_POST['cv_chars'],
-                      'cv_font' => $_POST['cv_font'],
-                      'cv_min_font_size' => $_POST['cv_min_font_size'],
-                      'cv_max_font_size' => $_POST['cv_max_font_size'],
-                      'cv_noise' => $_POST['cv_noise'],
-                      'cv_noise_length' => $_POST['cv_noise_length'],
-                      'cv_background' => $_POST['cv_background'],
-                      'cv_border' => $_POST['cv_border'],
-                      'cv_text_enter_valid_captcha' => $_POST['cv_text_enter_valid_captcha']
-    	);
-        $wpdb->update ( $wpdb->prefix.$this->table_items, $data, array( 'id' => $this->item ));
+        
+        $wpdb->update ( $wpdb->prefix.$this->table_items, 
+                        array(
+                              'form_structure' => $_POST['form_structure'],
+                              
+                              'poll_limit' => $_POST['poll_limit'],
+                              'poll_private_reports' => $_POST['poll_private_reports'],
+                              'poll_see_results' => $_POST['poll_see_results'],
+                              'poll_text_seeres' => $_POST['poll_text_seeres'],
+                              'poll_text_private' => $_POST['poll_text_private'],
+                              'poll_text_votes' => $_POST['poll_text_votes'],
+                              
+                              'fp_from_email' => $_POST['fp_from_email'],
+                              'fp_destination_emails' => $_POST['fp_destination_emails'],
+                              'fp_subject' => $_POST['fp_subject'],
+                              'fp_inc_additional_info' => $_POST['fp_inc_additional_info'],
+                              'fp_return_page' => $_POST['fp_return_page'],
+                              'fp_message' => $_POST['fp_message'],
+                              'fp_emailformat' => $_POST['fp_emailformat'],
+                              
+                              'cu_enable_copy_to_user' => $_POST['cu_enable_copy_to_user'],
+                              'cu_user_email_field' => @$_POST['cu_user_email_field'],
+                              'cu_subject' => $_POST['cu_subject'],
+                              'cu_message' => $_POST['cu_message'],
+                              'cu_emailformat' => $_POST['cu_emailformat'],
+                              'fp_emailfrommethod' => $_POST['fp_emailfrommethod'],
+                              
+                              //'vs_use_validation' => $_POST['vs_use_validation'],
+                              'vs_text_is_required' => $_POST['vs_text_is_required'],
+                              'vs_text_is_email' => $_POST['vs_text_is_email'],
+                              'vs_text_datemmddyyyy' => $_POST['vs_text_datemmddyyyy'],
+                              'vs_text_dateddmmyyyy' => $_POST['vs_text_dateddmmyyyy'],
+                              'vs_text_number' => $_POST['vs_text_number'],
+                              'vs_text_digits' => $_POST['vs_text_digits'],
+                              'vs_text_max' => $_POST['vs_text_max'],
+                              'vs_text_min' => $_POST['vs_text_min'],
+                              'vs_text_submitbtn' => $_POST['vs_text_submitbtn'],
+                              'vs_text_previousbtn' => $_POST['vs_text_previousbtn'],
+                              'vs_text_nextbtn' => $_POST['vs_text_nextbtn'],
+                              
+                              'rep_enable' => $_POST['rep_enable'],
+                              'rep_days' => $_POST['rep_days'],
+                              'rep_hour' => $_POST['rep_hour'],
+                              'rep_emails' => $_POST['rep_emails'],
+                              'rep_subject' => $_POST['rep_subject'],
+                              'rep_emailformat' => $_POST['rep_emailformat'],
+                              'rep_message' => $_POST['rep_message'],
+                              
+                              'cv_enable_captcha' => @$_POST['cv_enable_captcha'],
+                              'cv_width' => $_POST['cv_width'],
+                              'cv_height' => $_POST['cv_height'],
+                              'cv_chars' => $_POST['cv_chars'],
+                              'cv_font' => $_POST['cv_font'],
+                              'cv_min_font_size' => $_POST['cv_min_font_size'],
+                              'cv_max_font_size' => $_POST['cv_max_font_size'],
+                              'cv_noise' => $_POST['cv_noise'],
+                              'cv_noise_length' => $_POST['cv_noise_length'],
+                              'cv_background' => str_replace('#','',$_POST['cv_background']),
+                              'cv_border' => str_replace('#','',$_POST['cv_border']),
+                              'cv_text_enter_valid_captcha' => $_POST['cv_text_enter_valid_captcha']
+    	                ), 
+                        array( 'id' => $this->item )
+                      );
     }
 
 
@@ -883,7 +927,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
 
     function generateSafeFileName($filename) {
-        $filename = strtolower($filename);
+        $filename = strtolower(strip_tags($filename));
+        $filename = str_replace(";","_",$filename);
         $filename = str_replace("#","_",$filename);
         $filename = str_replace(" ","_",$filename);
         $filename = str_replace("'","",$filename);
@@ -978,7 +1023,32 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
     public function setId($id)
     {
-        $this->item = $id;
+        $this->item = intval($id);
+    }
+
+    public function translate_json($str)
+    {
+        $form_data = json_decode($this->cleanJSON($str));      
+        
+        $form_data[1][0]->title = __($form_data[1][0]->title,'cppolls');   
+        $form_data[1][0]->description = __($form_data[1][0]->description,'cppolls');   
+              
+        for ($i=0; $i < count($form_data[0]); $i++)    
+        {
+            $form_data[0][$i]->title = __($form_data[0][$i]->title,'cppolls');   
+            $form_data[0][$i]->userhelpTooltip = __($form_data[0][$i]->userhelpTooltip,'cppolls'); 
+            $form_data[0][$i]->userhelp = __($form_data[0][$i]->userhelp,'cppolls'); 
+            if ($form_data[0][$i]->ftype == 'fCommentArea')
+                $form_data[0][$i]->userhelp = __($form_data[0][$i]->userhelp,'cppolls');   
+            else 
+                if ($form_data[0][$i]->ftype == 'fradio' || $form_data[0][$i]->ftype == 'fcheck' || $form_data[0][$i]->ftype == 'fradio')    
+                {
+                    for ($j=0; $j < count($form_data[0][$i]->choices); $j++)  
+                        $form_data[0][$i]->choices[$j] = __($form_data[0][$i]->choices[$j],'cppolls'); 
+                } 
+        }    
+        $str = json_encode($form_data);
+        return $str;
     }
 
 
@@ -987,8 +1057,9 @@ class CP_Polls extends CP_POLLS_BaseClass {
     {
         global $wpdb;
 
-        $last_sent_id = get_option('CP_POLLS_last_sent_id_'.$formid, '0');
-        $events = $wpdb->get_results("SELECT * FROM ".$wpdb->prefix.$this->table_messages." WHERE formid=".$formid." AND id>".$last_sent_id." ORDER BY id ASC");
+        $last_sent_id = get_option('CP_POLLS_last_sent_id_'.$formid, '0');        
+        
+        $events = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM ".$wpdb->prefix.$this->table_messages." WHERE formid=%d AND id>%d ORDER BY id ASC" , $formid, $last_sent_id ) );
 
         if ($wpdb->num_rows <= 0) // if no rows, return empty
             return '';
