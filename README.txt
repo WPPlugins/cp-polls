@@ -420,7 +420,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.36 =
 * Fixed conflict with third party plugins
 
+= 1.0.37 =
+* Form builder header fixes
+
 == Upgrade Notice ==
 
-= 1.0.36 =
-* Fixed conflict with third party plugins
+= 1.0.37 =
+* Form builder header fixes

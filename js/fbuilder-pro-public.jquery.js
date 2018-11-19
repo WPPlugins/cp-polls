@@ -220,7 +220,7 @@
 				formlayout:"top_aligned",
 				formtemplate:"",
 				show:function(){
-					return '<div class="fform" id="field"><h1>'+this.title+'</h1><span>'+this.description+'</span></div>';
+					 return '<div class="fform" id="field">'+(this.title!=''?'<h1>'+this.title+'</h1>':'')+(this.description!=''?'<span>'+this.description+'</span>':'')+'</div>';
 				}
 			});
 		
