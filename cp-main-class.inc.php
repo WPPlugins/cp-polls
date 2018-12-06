@@ -1003,7 +1003,10 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
         $end = count($fields);
         for ($i=0; $i<$end; $i++)
-            echo '"'.str_replace('"','""', $this->get_form_field_label($fields[$i],$form)).'",';
+        {
+            $hlabel = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $this->get_form_field_label($fields[$i],$form));
+            echo '"'.str_replace('"','""', $hlabel).'",';
+        } 
         echo "\n";
         foreach ($values as $item)
         {
@@ -1013,6 +1016,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                     $item[$i] = '';
                 if (is_array($item[$i]))
                     $item[$i] = implode($item[$i],',');
+                $item[$i] = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $item[$i]);
                 echo '"'.str_replace('"','""', $item[$i]).'",';
             }
             echo "\n";
@@ -1108,7 +1112,10 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
         $end = count($fields);
         for ($i=0; $i<$end; $i++)
-            $buffer .= '"'.str_replace('"','""', $this->get_form_field_label($fields[$i],$form)).'",';
+        {
+            $hlabel = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $this->get_form_field_label($fields[$i],$form));
+            $buffer .= '"'.str_replace('"','""', $hlabel).'",';
+        }   
         $buffer .= "\n";
         foreach ($values as $item)
         {
@@ -1118,6 +1125,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                     $item[$i] = '';
                 if (is_array($item[$i]))
                     $item[$i] = implode($item[$i],',');
+                $item[$i] = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $item[$i]);
                 $buffer .= '"'.str_replace('"','""', $item[$i]).'",';
             }
             $buffer .= "\n";
