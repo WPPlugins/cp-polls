@@ -426,7 +426,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.38 =
 * Fixed export to CSV characters encoding issue
 
+= 1.0.39 =
+* New Gutemberg block
+
 == Upgrade Notice ==
 
-= 1.0.38 =
-* Fixed export to CSV characters encoding issue
+= 1.0.39 =
+* New Gutemberg block

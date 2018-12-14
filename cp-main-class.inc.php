@@ -176,7 +176,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                       $wpdb->insert( $wpdb->prefix.$this->table_items, array( 'id' => 2,
                                       'form_name' => 'Multi-Field Poll',
 
-                                      'form_structure' => $this->get_option('form_structure', CP_POLLS_DEFAULT_form_structure2),
+                                      'form_structure' => CP_POLLS_DEFAULT_form_structure2,
 
                                       'fp_from_email' => $this->get_option('fp_from_email', CP_POLLS_DEFAULT_fp_from_email),
                                       'fp_destination_emails' => $this->get_option('fp_destination_emails', CP_POLLS_DEFAULT_fp_destination_emails),
@@ -433,6 +433,51 @@ class CP_Polls extends CP_POLLS_BaseClass {
             @include_once dirname( __FILE__ ) . '/cp-admin-int-list.inc.php';
     }
 
+
+    function gutenberg_block() {
+        global $wpdb;
+
+        wp_enqueue_script( 'cppolls_gutenberg_editor', plugins_url('/js/block.js', __FILE__));
+
+        wp_enqueue_style('cppolls-publicstyle', plugins_url('css/stylepublic.css', __FILE__));
+
+        wp_deregister_script('query-stringify');
+        wp_register_script('query-stringify', plugins_url('/js/jQuery.stringify.js', __FILE__));
+
+        wp_deregister_script($this->prefix.'_validate_script');
+        wp_register_script($this->prefix.'_validate_script', plugins_url('/js/jquery.validate.js', __FILE__));
+
+        wp_enqueue_script( $this->prefix.'_builder_script',
+           plugins_url('/js/fbuilder-loader-public.php', __FILE__),array("jquery","jquery-ui-core","jquery-ui-datepicker","jquery-ui-widget","jquery-ui-position","jquery-ui-tooltip","query-stringify",$this->prefix."_validate_script"), false, true );
+
+        $forms = array();
+        $rows = $wpdb->get_results("SELECT id,form_name FROM ".$wpdb->prefix.$this->table_items." ORDER BY form_name");
+        foreach ($rows as $item)
+           $forms[] = array (
+                            'value' => $item->id,
+                            'label' => $item->form_name,
+                            );
+
+        wp_localize_script( 'cppolls_gutenberg_editor', 'cppolls_forms', array(
+                            'forms' => $forms,
+                            'siteUrl' => get_site_url()
+                          ) );
+    }
+
+
+    public function render_form_admin ($atts) {
+        $is_gutemberg_editor = defined( 'REST_REQUEST' ) && REST_REQUEST && ! empty( $_REQUEST['context'] ) && 'edit' === $_REQUEST['context'];
+        if (!$is_gutemberg_editor)
+            return $this->filter_content (array('id' => $atts["formId"]));
+        else if ($atts["formId"])
+        {
+            $this->setId($atts["formId"]);
+            return '<input type="hidden" name="form_structure'.$atts["instanceId"].'" id="form_structure'.$atts["instanceId"].'" value="'.esc_attr($this->get_option('form_structure',CP_POLLS_DEFAULT_form_structure)).'" /><fieldset class="ahbgutenberg_editor" disabled><div id="fbuilder"><div id="fbuilder_'.$atts["instanceId"].'"><div id="formheader_'.$atts["instanceId"].'"></div><div id="fieldlist_'.$atts["instanceId"].'"></div></div></div></fieldset>';
+        }
+        else
+            return '';
+    }
+    
 
     function insert_adminScripts($hook) {
         if ($this->get_param("page") == $this->menu_parameter)
