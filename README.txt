@@ -429,7 +429,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.39 =
 * New Gutemberg block
 
+= 1.0.40 =
+* Removed use of CURL
+
 == Upgrade Notice ==
 
-= 1.0.39 =
-* New Gutemberg block
+= 1.0.40 =
+* Removed use of CURL

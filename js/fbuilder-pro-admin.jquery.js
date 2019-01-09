@@ -529,7 +529,7 @@
 		},
 		showCsslayout: function(v) 
 		{
-			return '<label>Add Css Layout Keywords</label><input class="large" name="sCsslayout" id="sCsslayout" value="'+v+'" />';
+			return '<label>Additional CSS Class</label><input class="large" name="sCsslayout" id="sCsslayout" value="'+v+'" />';
 		}
 	};
 	
