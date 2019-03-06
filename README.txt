@@ -435,7 +435,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.41 =
 * Compatible with WordPress 5.1
 
+= 1.0.42 =
+* Fixed conflict with lazy loading feature of Jetpack
+
 == Upgrade Notice ==
 
-= 1.0.41 =
-* Compatible with WordPress 5.1
+= 1.0.42 =
+* Fixed conflict with lazy loading feature of Jetpack
