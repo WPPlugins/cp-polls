@@ -96,6 +96,14 @@ To install Polls CP, follow these steps:
 
 == Frequently Asked Questions ==
 
+= Q: How can I display the poll results in a separate page? =
+
+A: You can use the following shortocode to display the poll results:
+
+    [CP_POLLS id="1" results="1"] 
+
+... the first attribute is the id of the poll form and the *results="1"* indicates to show only the results.    
+    
 = Q: How can I add specific fields into the email notification? =
 
 A: There is a tag named &lt;%INFO%&gt; that is replaced with all the information posted from the poll, however you can use also optional tags for specific fields into the poll form.
@@ -438,7 +446,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.42 =
 * Fixed conflict with lazy loading feature of Jetpack
 
+= 1.0.43 =
+* Shortcode for displaying results only
+
 == Upgrade Notice ==
 
-= 1.0.42 =
-* Fixed conflict with lazy loading feature of Jetpack
+= 1.0.43 =
+* Shortcode for displaying results only

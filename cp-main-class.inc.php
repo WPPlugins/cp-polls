@@ -513,7 +513,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         if ($this->get_param($this->prefix.'_loadresults') == '1' )
         {
             $this->item = intval($this->get_param($this->prefix.'_id'));
-            if ($this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS) == 'false')
+            if ($this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS) == 'false' || $this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS) == '')
                 $this->print_poll_results();
             else 
                 echo $this->get_option('poll_text_private', CP_POLLS_POLL_TEXT_PRIVATE); 
