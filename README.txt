@@ -449,7 +449,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.43 =
 * Shortcode for displaying results only
 
+= 1.0.44 =
+* Compatible with WordPress 5.2
+
 == Upgrade Notice ==
 
-= 1.0.43 =
-* Shortcode for displaying results only
+= 1.0.44 =
+* Compatible with WordPress 5.2
