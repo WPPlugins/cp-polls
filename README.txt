@@ -3,7 +3,7 @@ Contributors: codepeople
 Donate link: https://wordpress.dwbooster.com/forms/cp-polls
 Tags: poll,polls,form,forms,voting,survey,vote,votes,statistics,feedback,evaluation
 Requires at least: 3.0.5
-Tested up to: 5.1
+Tested up to: 5.2
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -452,7 +452,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.44 =
 * Compatible with WordPress 5.2
 
+= 1.0.45 =
+* Update for compatibility with WordPress 5.2
+
 == Upgrade Notice ==
 
-= 1.0.44 =
-* Compatible with WordPress 5.2
+= 1.0.45 =
+* Update for compatibility with WordPress 5.2
