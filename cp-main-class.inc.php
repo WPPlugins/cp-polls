@@ -532,7 +532,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
             return;
         }
     
-        if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST['CP_POLLS_post_edition'] ) && is_admin() )
+        if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST['CP_POLLS_post_edition'] ) && current_user_can('edit_pages') && is_admin() )
         {
             $this->save_edition();
             return;
@@ -856,6 +856,12 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
     function save_edition()
     {
+        $verify_nonce = wp_verify_nonce( $_POST['rsave'], 'cfpoll_update_actions_post');
+        if (!$verify_nonce)
+        {
+            echo 'Error: Form cannot be authenticated. Please contact our <a href="https://wordpress.org/support/plugin/cp-polls#new-post">support service</a> for verification and solution. Thank you.';
+            return;
+        }        
         foreach ($_POST as $item => $value)
             if (!is_array($value))
                 $_POST[$item] = stripcslashes($value);        

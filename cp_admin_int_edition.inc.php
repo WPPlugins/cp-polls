@@ -6,6 +6,8 @@ if ( !is_admin() )
     exit;
 }
 
+$nonce = wp_create_nonce( 'cfpoll_update_actions_post' );
+
 global $wpdb;
 
 $cpid = 'CP_POLLS';
@@ -29,6 +31,7 @@ else if ($_GET["item"] == 'css')
 <br /><br />
 
 <form method="post" action="" name="cpformconf"> 
+<input name="rsave" type="hidden" value="<?php echo $nonce; ?>" />
 <input name="<?php echo $cpid; ?>_post_edition" type="hidden" value="1" />
 <input name="cfwpp_edit" type="hidden" value="<?php echo $_GET["item"]; ?>" />
    

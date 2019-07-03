@@ -455,7 +455,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.45 =
 * Update for compatibility with WordPress 5.2
 
+= 1.0.46 =
+* Added new nonce validation
+
 == Upgrade Notice ==
 
-= 1.0.45 =
-* Update for compatibility with WordPress 5.2
+= 1.0.46 =
+* Added new nonce validation
