@@ -458,7 +458,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.46 =
 * Added new nonce validation
 
+= 1.0.47 =
+* Additional sanitization
+
 == Upgrade Notice ==
 
-= 1.0.46 =
-* Added new nonce validation
+= 1.0.47 =
+* Additional sanitization

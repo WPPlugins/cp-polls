@@ -167,7 +167,7 @@ echo paginate_links(  array(
 	 <?php for ($i=($current_page-1)*$records_per_page; $i<$current_page*$records_per_page; $i++) if (isset($events[$i])) { ?>
 	  <tr class='<?php if (!($i%2)) { ?>alternate <?php } ?>author-self status-draft format-default iedit' valign="top">
 		<td><?php echo substr($events[$i]->time,0,16); ?></td>
-		<td><?php echo $events[$i]->notifyto; ?></td>
+		<td><?php echo sanitize_email($events[$i]->notifyto); ?></td>
 		<td><?php 
 		       
 		        $data = $events[$i]->data;		        
