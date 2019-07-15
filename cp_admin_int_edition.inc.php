@@ -33,7 +33,7 @@ else if ($_GET["item"] == 'css')
 <form method="post" action="" name="cpformconf"> 
 <input name="rsave" type="hidden" value="<?php echo $nonce; ?>" />
 <input name="<?php echo $cpid; ?>_post_edition" type="hidden" value="1" />
-<input name="cfwpp_edit" type="hidden" value="<?php echo $_GET["item"]; ?>" />
+<input name="cfwpp_edit" type="hidden" value="<?php echo esc_attr($_GET["item"]); ?>" />
    
 <div id="normal-sortables" class="meta-box-sortables">
 
