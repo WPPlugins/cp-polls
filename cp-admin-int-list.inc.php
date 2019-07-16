@@ -118,7 +118,7 @@ else if (isset($_GET['ac']) && $_GET['ac'] == 'st')
     update_option( 'CP_POLLS_LOAD_SCRIPTS', ($_GET["scr"]=="1"?"0":"1") );   
     if ($_GET["chs"] != '')
     {
-        $target_charset = esc_sql($_GET["chs"]);
+        $target_charset = str_replace('`','``',sanitize_text_field($_GET["chs"]));
         $tables = array( $wpdb->prefix.$this->table_messages, $wpdb->prefix.$this->table_items );                
         foreach ($tables as $tab)
         {  
@@ -129,7 +129,7 @@ else if (isset($_GET['ac']) && $_GET['ac'] == 'st')
 		        $type = $item->Type;
 		        if (preg_match("/^varchar\((\d+)\)$/i", $type, $mat) || !strcasecmp($type, "CHAR") || !strcasecmp($type, "TEXT") || !strcasecmp($type, "MEDIUMTEXT"))
 		        {
-	                $wpdb->query("ALTER TABLE {$tab} CHANGE {$name} {$name} {$type} COLLATE {$target_charset}");	            
+	                $wpdb->query("ALTER TABLE {$tab} CHANGE {$name} {$name} {$type} COLLATE `{$target_charset}`");	            
 	            }
 	        }
         }
