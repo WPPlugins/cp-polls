@@ -467,7 +467,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.49 =
 * Fix to table encoding
 
+= 1.0.50 =
+* Update to reports
+
 == Upgrade Notice ==
 
-= 1.0.49 =
-* Fix to table encoding
+= 1.0.50 =
+* Update to reports

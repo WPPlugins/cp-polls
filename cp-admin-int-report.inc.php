@@ -25,13 +25,13 @@ $cond = '';
 if ($_GET["search"] != '') $cond .= " AND (data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
 if ($_GET["dfrom"] != '') 
 { 
-    $cond .= " AND (`time` >= '".esc_sql($_GET["dfrom"])."')";
-    $date_start = $_GET["dfrom"];
+    $date_start = sanitize_text_field($_GET["dfrom"]);
+    $cond .= " AND (`time` >= '".esc_sql($date_start)."')";    
 }    
 if ($_GET["dto"] != '') 
 {
-    $cond .= " AND (`time` <= '".esc_sql($_GET["dto"])." 23:59:59')";
-    $date_end = $_GET["dto"];
+    $date_end = sanitize_text_field($_GET["dto"]);
+    $cond .= " AND (`time` <= '".esc_sql($date_end)." 23:59:59')";    
 }    
 if ($this->item != 0) $cond .= " AND formid=".$this->item;
 
@@ -135,7 +135,7 @@ else
  <div class="canvas" id="cardiocontainer1" style="margin-left:10px;">
   <canvas id="cardio1"  width="300" height="200" questions='[{"color":"#00f","values":[<?php echo $daily_messages; ?>]}]'></canvas>
  </div>
- <div style="padding-right:5px;padding-left:5px;color:#888888;">* Submissions per day in the selected date range.<br />&nbsp;&nbsp; Days from <?php echo $date_start; ?> to <?php echo $date_end; ?>.</div>
+ <div style="padding-right:5px;padding-left:5px;color:#888888;">* Submissions per day in the selected date range.<br />&nbsp;&nbsp; Days from <?php echo esc_html($date_start); ?> to <?php echo esc_html($date_end); ?>.</div>
 </div> 
 
 <div style="border:1px solid black;width:330px;margin:0px;padding:0px;float:left;"> 
@@ -204,7 +204,7 @@ else
 ?>
 </div>
 
- <div style="padding-right:5px;padding-left:5px;color:#888888;">&nbsp;&nbsp;* Number of times that appears each value. Percent in relation to the total of submissions.<br />&nbsp;&nbsp;&nbsp;&nbsp; Date range from <?php echo $date_start; ?> to <?php echo $date_end; ?>.</div>
+ <div style="padding-right:5px;padding-left:5px;color:#888888;">&nbsp;&nbsp;* Number of times that appears each value. Percent in relation to the total of submissions.<br />&nbsp;&nbsp;&nbsp;&nbsp; Date range from <?php echo esc_html($date_start); ?> to <?php echo esc_html($date_end); ?>.</div>
 </div>
 
 
