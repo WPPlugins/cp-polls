@@ -470,7 +470,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.50 =
 * Update to reports
 
+= 1.0.51 =
+* Compatible with WordPress 5.3
+
 == Upgrade Notice ==
 
-= 1.0.50 =
-* Update to reports
+= 1.0.51 =
+* Compatible with WordPress 5.3

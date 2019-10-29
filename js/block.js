@@ -103,12 +103,12 @@ jQuery(function()
 	}
 );
 function cppolls_renderForm(id) {      
-    if ($("#form_structure"+id).length)
+    if (jQuery("#form_structure"+id).length)
     {
         try
         {
             var cp_appbooking_fbuilder_myconfig = {"obj":"{\"pub\":true,\"identifier\":\"_"+id+"\",\"messages\": {}}"};
-            var f = $("#fbuilder_"+id).fbuilder($.parseJSON(cp_appbooking_fbuilder_myconfig.obj));
+            var f = jQuery("#fbuilder_"+id).fbuilder(jQuery.parseJSON(cp_appbooking_fbuilder_myconfig.obj));
             f.fBuild.loadData("form_structure"+id);                     
         } catch (e) { setTimeout ('cppolls_renderForm('+id+')',250);}
     }
