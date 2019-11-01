@@ -272,7 +272,7 @@
 		$.fbuilder[ 'forms' ][ opt.identifier ] = ffunct;
 	    this.fBuild = ffunct;
 	    return this;
-	}; // End fbuilder plugin
+	}; 
 
 	$.fbuilder[ 'showSettings' ] = {
 		formlayoutList : [{id:"top_aligned",name:"Top Aligned"},{id:"left_aligned",name:"Left Aligned"},{id:"right_aligned",name:"Right Aligned"}]

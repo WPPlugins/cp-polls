@@ -473,7 +473,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.51 =
 * Compatible with WordPress 5.3
 
+= 1.0.52 =
+* Fixed conflict with JavaScript optimizers
+
 == Upgrade Notice ==
 
-= 1.0.51 =
-* Compatible with WordPress 5.3
+= 1.0.52 =
+* Fixed conflict with JavaScript optimizers
