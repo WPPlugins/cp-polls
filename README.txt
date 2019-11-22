@@ -476,7 +476,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.52 =
 * Fixed conflict with JavaScript optimizers
 
+= 1.0.53 =
+* Email reply-to header fix
+
 == Upgrade Notice ==
 
-= 1.0.52 =
-* Fixed conflict with JavaScript optimizers
+= 1.0.53 =
+* Email reply-to header fix

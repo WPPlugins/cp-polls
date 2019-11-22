@@ -813,7 +813,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
             {
                 wp_mail(trim($item), $subject, $message,
                     "From: \"$from_1\" <".$from_1.">\r\n".
-                    ($replyto!=''?"Reply-To: \"$replyto\" <".$replyto.">\r\n":'').
+                    ($replyto!=''?"Reply-To: ".$replyto."\r\n":'').
                     $content_type.
                     "X-Mailer: PHP/" . phpversion(), $attachments);
             }
