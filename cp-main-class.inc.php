@@ -7,7 +7,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
     private $plugin_name = 'CP Polls';
     private $plugin_URL = 'https://wordpress.dwbooster.com/forms/cp-polls';
     protected $table_items = "cppolls_forms";
-    private $table_messages = "cppolls_messages";
+    public $table_messages = "cppolls_messages";
     private $print_counter = 1;
     private $include_user_data_csv = false;
 
@@ -617,6 +617,12 @@ class CP_Polls extends CP_POLLS_BaseClass {
             }
         $buffer_A = $buffer;
 
+	    /**
+	     * Action called before insert the data into database.
+	     * To the function is passed an array with submitted data.
+	     */
+	    do_action_ref_array( 'cppolls_process_data_before_insert', array(&$params) );
+        
         // insert into database
         //---------------------------        
         $to = $this->get_option('cu_user_email_field', CP_POLLS_DEFAULT_cu_user_email_field);
@@ -639,6 +645,16 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
         $myrows = $wpdb->get_results( "SELECT MAX(id) as max_id FROM ".$wpdb->prefix.$this->table_messages );
         $item_number = $myrows[0]->max_id;
+
+	    // Call action for data processing
+	    //---------------------------------
+	    $params[ 'itemnumber' ] = $item_number;
+
+	    /**
+	     * Action called after inserted the data into database.
+	     * To the function is passed an array with submitted data.
+	     */
+	    do_action_ref_array( 'cppolls_process_data',  array(&$params) );
 
         $this->ready_to_go_reservation($item_number, "", $params);
 
@@ -1055,7 +1071,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         $end = count($fields);
         for ($i=0; $i<$end; $i++)
         {
-            $hlabel = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $this->get_form_field_label($fields[$i],$form));
+            $hlabel = $this->encodeFormula(iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $this->get_form_field_label($fields[$i],$form)));
             echo '"'.str_replace('"','""', $hlabel).'",';
         } 
         echo "\n";
@@ -1067,7 +1083,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                     $item[$i] = '';
                 if (is_array($item[$i]))
                     $item[$i] = implode($item[$i],',');
-                $item[$i] = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $item[$i]);
+                $item[$i] = $this->encodeFormula(iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $item[$i]));
                 echo '"'.str_replace('"','""', $item[$i]).'",';
             }
             echo "\n";
@@ -1076,6 +1092,19 @@ class CP_Polls extends CP_POLLS_BaseClass {
         exit;
     }
 
+    
+    public function encodeFormula($text)
+    {
+        $text = trim($text);
+        if ( strlen($text) > 1 && (in_array(substr($text,0,1), array('=','@','+','-'))) )
+        {
+            if (substr($text,0,1) != '-' || floatval($text)."" != $text)
+                $text = chr(9).$text;
+        }
+        return $text;
+    }
+    
+    
     public function setId($id)
     {
         $this->item = intval($id);
@@ -1164,7 +1193,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         $end = count($fields);
         for ($i=0; $i<$end; $i++)
         {
-            $hlabel = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $this->get_form_field_label($fields[$i],$form));
+            $hlabel = $this->encodeFormula(iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $this->get_form_field_label($fields[$i],$form)));
             $buffer .= '"'.str_replace('"','""', $hlabel).'",';
         }   
         $buffer .= "\n";
@@ -1176,7 +1205,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                     $item[$i] = '';
                 if (is_array($item[$i]))
                     $item[$i] = implode($item[$i],',');
-                $item[$i] = iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $item[$i]);
+                $item[$i] = $this->encodeFormula(iconv("utf-8", "ISO-8859-1//TRANSLIT//IGNORE", $item[$i]));
                 $buffer .= '"'.str_replace('"','""', $item[$i]).'",';
             }
             $buffer .= "\n";

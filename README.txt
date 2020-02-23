@@ -482,7 +482,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.54 =
 * WP 5.3 compatibility update
 
+= 1.0.55 =
+* New hooks for conversion tracking
+
 == Upgrade Notice ==
 
-= 1.0.54 =
-* WP 5.3 compatibility update
+= 1.0.55 =
+* New hooks for conversion tracking

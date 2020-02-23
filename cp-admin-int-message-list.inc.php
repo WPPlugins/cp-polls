@@ -78,7 +78,7 @@ if (!$current_page) $current_page = 1;
 $records_per_page = 50;                                                                                  
 
 $cond = '';
-if ($_GET["search"] != '') $cond .= " AND (data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
+if ($_GET["search"] != '') $cond .= " AND (id=".intval($search)." OR data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
 if ($_GET["dfrom"] != '') $cond .= " AND (`time` >= '".esc_sql($_GET["dfrom"])."')";
 if ($_GET["dto"] != '') $cond .= " AND (`time` <= '".esc_sql($_GET["dto"])." 23:59:59')";
 if ($this->item != 0) $cond .= " AND formid=".$this->item;
@@ -157,6 +157,7 @@ echo paginate_links(  array(
 <table class="wp-list-table widefat fixed pages" cellspacing="0">
 	<thead>
 	<tr>
+      <th style="padding-left:7px;font-weight:bold;">ID</th>
 	  <th style="padding-left:7px;font-weight:bold;">Date</th>
 	  <th style="padding-left:7px;font-weight:bold;">Email</th>
 	  <th style="padding-left:7px;font-weight:bold;">Message</th>
@@ -166,6 +167,7 @@ echo paginate_links(  array(
 	<tbody id="the-list">
 	 <?php for ($i=($current_page-1)*$records_per_page; $i<$current_page*$records_per_page; $i++) if (isset($events[$i])) { ?>
 	  <tr class='<?php if (!($i%2)) { ?>alternate <?php } ?>author-self status-draft format-default iedit' valign="top">
+        <td><?php echo $events[$i]->id; ?></td>
 		<td><?php echo substr($events[$i]->time,0,16); ?></td>
 		<td><?php echo sanitize_email($events[$i]->notifyto); ?></td>
 		<td><?php 

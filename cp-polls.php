@@ -3,7 +3,7 @@
 Plugin Name: Polls CP
 Plugin URI: https://wordpress.dwbooster.com/forms/cp-polls
 Description: Create classic polls and advanced polls with dependant questions.
-Version: 1.0.54
+Version: 1.0.55
 Author: CodePeople
 Author URI: https://wordpress.dwbooster.com/forms/cp-polls
 License: GPL
@@ -66,11 +66,11 @@ $codepeople_promote_banner_plugins[ 'cp-polls' ] = array( 'plugin_name' => 'CP P
 include_once dirname( __FILE__ ) . '/classes/cp-base-class.inc.php';
 include_once dirname( __FILE__ ) . '/cp-main-class.inc.php';
 
-$cp_plugin = new CP_Polls;
+$cp_pollsnv_plugin = new CP_Polls;
 
-register_activation_hook(__FILE__, array($cp_plugin,'install') ); 
-add_action( 'media_buttons', array($cp_plugin, 'insert_button'), 11);
-add_action( 'init', array($cp_plugin, 'data_management'));
+register_activation_hook(__FILE__, array($cp_pollsnv_plugin,'install') ); 
+add_action( 'media_buttons', array($cp_pollsnv_plugin, 'insert_button'), 11);
+add_action( 'init', array($cp_pollsnv_plugin, 'data_management'));
 
 function cppolls_plugin_init() {
    load_plugin_textdomain( 'cppolls', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
@@ -95,12 +95,12 @@ add_action( 'activated_plugin', 'cppolls_activation_redirect' );
 //END: activation redirection 
 
 if ( is_admin() ) {    
-    add_action('admin_enqueue_scripts', array($cp_plugin,'insert_adminScripts'), 1);    
-    add_filter("plugin_action_links_".plugin_basename(__FILE__), array($cp_plugin,'plugin_page_links'));   
-    add_action('admin_menu', array($cp_plugin,'admin_menu') );
-    add_action('enqueue_block_editor_assets', array($cp_plugin,'gutenberg_block') );
+    add_action('admin_enqueue_scripts', array($cp_pollsnv_plugin,'insert_adminScripts'), 1);    
+    add_filter("plugin_action_links_".plugin_basename(__FILE__), array($cp_pollsnv_plugin,'plugin_page_links'));   
+    add_action('admin_menu', array($cp_pollsnv_plugin,'admin_menu') );
+    add_action('enqueue_block_editor_assets', array($cp_pollsnv_plugin,'gutenberg_block') );
 } else {    
-    add_shortcode( $cp_plugin->shorttag, array($cp_plugin, 'filter_content') );    
+    add_shortcode( $cp_pollsnv_plugin->shorttag, array($cp_pollsnv_plugin, 'filter_content') );    
 } 
 
 // register gutemberg block
@@ -115,7 +115,7 @@ if (function_exists('register_block_type'))
                                     'type'      => 'string'
                                 ),
                             ),
-                        'render_callback' => array($cp_plugin, 'render_form_admin')
+                        'render_callback' => array($cp_pollsnv_plugin, 'render_form_admin')
                     )); 
 }
 
