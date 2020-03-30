@@ -157,7 +157,6 @@ There are some pre-defined CSS classes to use align two, three or four fields in
 
 For example if you want to put two fields into the same horizontal line then specify for both fields the class name "column2".
 
-
 = Q: How can I apply CSS styles to the poll questions? =
 
 A: To modify the **whole styles of the poll form fields and labels**, add the needed styles into the "Customization area >> Add Custom Styles" (at the bottom of the page that contains the list of polls):
@@ -488,7 +487,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.56 =
 * Compatible with WordPress 5.4
 
+= 1.0.57 =
+* Fixed compatibility issue with optimization plugin
+
 == Upgrade Notice ==
 
-= 1.0.56 =
-* Compatible with WordPress 5.4
+= 1.0.57 =
+* Fixed compatibility issue with optimization plugin
