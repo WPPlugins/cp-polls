@@ -490,7 +490,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.57 =
 * Fixed compatibility issue with optimization plugin
 
+= 1.0.58 =
+* WordPress editor block update
+
 == Upgrade Notice ==
 
-= 1.0.57 =
-* Fixed compatibility issue with optimization plugin
+= 1.0.58 =
+* WordPress editor block update

@@ -3,8 +3,8 @@ jQuery(function()
 		(function( blocks, element ) {
             var el = wp.element.createElement,
                 source 		= blocks.source,
-	            InspectorControls = wp.editor.InspectorControls,
-				category 	= {slug:'cp-polls', title : 'CP Polls'};
+	            InspectorControls   = ('blockEditor' in wp) ? wp.blockEditor.InspectorControls : wp.editor.InspectorControls;
+		    var category 	= {slug:'cp-polls', title : 'CP Polls'};
 
 		    var _wp$components = wp.components,
                  SelectControl = _wp$components.SelectControl,
