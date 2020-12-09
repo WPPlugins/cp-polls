@@ -34,7 +34,7 @@
 <?php 
   $option_private = $this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS); 
   $option_seeres = $this->get_option('poll_see_results', CP_POLLS_POLL_SEE_RESULTS);  
-  if (!$alreadyvoted && $option_private == 'false' && $option_seeres == 'true') {
+  if (!$alreadyvoted && $option_private == 'false' && ($option_seeres == 'true' || $option_seeres == '')) {
 ?>
 <div class="cpseeresults">[<a class="cpseeresultstext" href="javascript:<?php echo $this->prefix; ?>_cpSeeResults<?php echo '_'.$this->print_counter; ?>();"><?php $label = esc_attr($this->get_option('poll_text_seeres', CP_POLLS_POLL_TEXT_SEERES)); echo ($label==''?CP_POLLS_POLL_TEXT_SEERES:$label); ?></a>]</div>
 <?php } ?>

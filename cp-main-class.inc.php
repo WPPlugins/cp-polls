@@ -264,10 +264,10 @@ class CP_Polls extends CP_POLLS_BaseClass {
             wp_deregister_script($this->prefix.'_validate_script');
             wp_register_script($this->prefix.'_validate_script', plugins_url('/js/jquery.validate.js', __FILE__));
 
-            wp_enqueue_script( $this->prefix.'_builder_script',
+            wp_enqueue_script( $this->prefix.'_builder_scriptcppolls',
                plugins_url('/js/fbuilder-loader-public.php', __FILE__),array("jquery","jquery-ui-core","jquery-ui-datepicker","jquery-ui-widget","jquery-ui-position","jquery-ui-tooltip","query-stringify",$this->prefix."_validate_script"), false, true );
 
-            wp_localize_script($this->prefix.'_builder_script', $this->prefix.'_fbuilder_config'.('_'.$this->print_counter), array('obj' =>
+            wp_localize_script($this->prefix.'_builder_scriptcppolls', $this->prefix.'_fbuilder_config'.('_'.$this->print_counter), array('obj' =>
             '{"pub":true,"identifier":"'.('_'.$this->print_counter).'","messages": {
             	                	"required": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_is_required', CP_POLLS_DEFAULT_vs_text_is_required)).'",
             	                	"email": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_is_email', CP_POLLS_DEFAULT_vs_text_is_email)).'",
@@ -372,8 +372,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
                  <script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/jquery.js'; ?>'></script>
                  <script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'core.min.js'; ?>'></script>
                  <script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'datepicker.min.js'; ?>'></script>
-                 <script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'widget.min.js'; ?>'></script>
-                 <script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'position.min.js'; ?>'></script>
+<?php if (@file_exists(dirname( __FILE__ ).'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'widget.min.js')) { ?><script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'widget.min.js'; ?>'></script><?php } ?>
+<?php if (@file_exists(dirname( __FILE__ ).'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'position.min.js')) { ?><script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'position.min.js'; ?>'></script><?php } ?>
                  <script type='text/javascript' src='<?php echo $plugin_url.'/../../../wp-includes/js/jquery/ui/'.$prefix_ui.'tooltip.min.js'; ?>'></script>
                  <script type='text/javascript' src='<?php echo plugins_url('js/jQuery.stringify.js', __FILE__); ?>'></script>
                  <script type='text/javascript' src='<?php echo plugins_url('js/jquery.validate.js', __FILE__); ?>'></script>
@@ -451,7 +451,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         wp_deregister_script($this->prefix.'_validate_script');
         wp_register_script($this->prefix.'_validate_script', plugins_url('/js/jquery.validate.js', __FILE__));
 
-        wp_enqueue_script( $this->prefix.'_builder_script',
+        wp_enqueue_script( $this->prefix.'_builder_scriptcppolls',
            plugins_url('/js/fbuilder-loader-public.php', __FILE__),array("jquery","jquery-ui-core","jquery-ui-datepicker","jquery-ui-widget","jquery-ui-position","jquery-ui-tooltip","query-stringify",$this->prefix."_validate_script"), false, true );
 
         $forms = array();
@@ -488,7 +488,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         {
             wp_deregister_script('query-stringify');
             wp_register_script('query-stringify', plugins_url('/js/jQuery.stringify.js', __FILE__));
-            wp_enqueue_script( $this->prefix.'_builder_script', plugins_url('/js/fbuilder-loader-admin.php', __FILE__),array("jquery","jquery-ui-core","jquery-ui-sortable","jquery-ui-tabs","jquery-ui-droppable","jquery-ui-button","query-stringify","jquery-ui-datepicker") );
+            wp_enqueue_script( $this->prefix.'_builder_scriptcppolls', plugins_url('/js/fbuilder-loader-admin.php', __FILE__),array("jquery","jquery-ui-core","jquery-ui-sortable","jquery-ui-tabs","jquery-ui-droppable","jquery-ui-button","query-stringify","jquery-ui-datepicker") );
             wp_enqueue_style('jquery-style', 'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.2/themes/smoothness/jquery-ui.css');
             if ($this->get_param("cal"))
             {
@@ -675,7 +675,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
     function has_already_voted() {
         global $wpdb;
         $limit = $this->get_option('poll_limit', CP_POLLS_POLL_LIMIT);
-        if ($limit == '2')
+        if ($limit == '2' || $limit == '')
             return false;
         
         if ($limit == '1' || $limit == '3')
@@ -684,7 +684,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
             if ($limit != '3' || count($events) > 0)
                  return count($events);     
         }
-            
+           
         // other case apply cookie restriction
         return (isset ($_COOKIE[$this->prefix."_voted_".$this->item]) && $_COOKIE[$this->prefix."_voted_".$this->item] == "1");  
         
