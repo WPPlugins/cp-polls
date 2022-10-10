@@ -1,6 +1,6 @@
 <?php if ( !defined('CP_AUTH_INCLUDE') ) { echo 'Direct access not allowed.'; exit; } ?>
 <?php 
- $alreadyvoted = $this->has_already_voted() || ($results == '1'); 
+ $alreadyvoted = $this->has_already_voted() || (isset($results) && $results == '1'); 
 ?>
 </p>
 <div id="cpresults"><div id="<?php echo $this->prefix; ?>_presults<?php echo '_'.$this->print_counter; ?>" ></div></div>

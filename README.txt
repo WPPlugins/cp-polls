@@ -511,7 +511,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.64 =
 * Compatible with WordPress 6.0
 
+= 1.0.65 =
+* PHP 8 updates
+
 == Upgrade Notice ==
 
-= 1.0.64 =
-* Compatible with WordPress 6.0
+= 1.0.65 =
+* PHP 8 updates

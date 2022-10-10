@@ -99,7 +99,7 @@ class CP_POLLS_BaseClass {
     {   
         global $wpdb;        
         if ($this->option_buffered_id == $this->item)
-            $value = @$this->option_buffered_item->$field;
+            $value = (isset($this->option_buffered_item) && isset($this->option_buffered_item->$field) ? $this->option_buffered_item->$field : '');
         else
         {  
            $myrows = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_items." WHERE id=".$this->item );

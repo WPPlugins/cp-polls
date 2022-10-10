@@ -801,8 +801,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
         $message = str_replace('<%itemnumber%>',$itemnumber,$message);
         $subject = str_replace('<%itemnumber%>',$itemnumber,$subject);        
         
-        $from = $this->get_option('fp_from_email', @CP_POLLS_DEFAULT_fp_from_email);
-        $to = explode(",",$this->get_option('fp_destination_emails', @CP_POLLS_DEFAULT_fp_destination_emails));
+        $from = $this->get_option('fp_from_email', (defined('CP_POLLS_DEFAULT_fp_from_email')?CP_POLLS_DEFAULT_fp_from_email:'') );
+        $to = explode(",",$this->get_option('fp_destination_emails', (defined('CP_POLLS_DEFAULT_fp_destination_emails')?CP_POLLS_DEFAULT_fp_destination_emails:'') ));
         if ('html' == $this->get_option('fp_emailformat', CP_POLLS_DEFAULT_email_format)) $content_type = "Content-Type: text/html; charset=utf-8\n"; else $content_type = "Content-Type: text/plain; charset=utf-8\n";
 
         $replyto = $myrows[0]->notifyto;
@@ -938,7 +938,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                               'fp_emailformat' => $_POST['fp_emailformat'],
                               
                               'cu_enable_copy_to_user' => $_POST['cu_enable_copy_to_user'],
-                              'cu_user_email_field' => @$_POST['cu_user_email_field'],
+                              'cu_user_email_field' => (isset($_POST['cu_user_email_field']) ? $_POST['cu_user_email_field'] : ''),
                               'cu_subject' => $_POST['cu_subject'],
                               'cu_message' => $_POST['cu_message'],
                               'cu_emailformat' => $_POST['cu_emailformat'],
