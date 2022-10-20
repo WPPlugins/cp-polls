@@ -514,7 +514,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.65 =
 * PHP 8 updates
 
+= 1.0.66 =
+* Feedback panel update
+
 == Upgrade Notice ==
 
-= 1.0.65 =
-* PHP 8 updates
+= 1.0.66 =
+* Feedback panel update

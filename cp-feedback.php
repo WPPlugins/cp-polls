@@ -24,38 +24,43 @@ function cpcppolls_feedback_insert_adminScripts($hook) {
 // This function is used only if explicitly accepted (opt-in) by the user
 function cpcppolls_feedback() {
     global $cpcppolls_plugfile, $cpcppolls_plugslug;
-    $cpcppolls_plugin_data = get_plugin_data( dirname(__FILE__).'/'.$cpcppolls_plugfile );
-    $cpcppolls_plugin_version = $cpcppolls_plugin_data['Version'];
-    $time = time() - get_option('installed_'.$cpcppolls_plugslug, '');
-    $data = array(
-                 'answer' => (@$_POST["answer"]),
-                 'otherplugin' => (@$_POST["opinfo"]),
-                 'otherinfo' => (@$_POST["oinfo"]),
-                 'plugin' => ($cpcppolls_plugin_data['Name']),
-                 'pluginv' => ($cpcppolls_plugin_version),
-                 'wordpress' => (get_bloginfo( 'version' )),
-                 'itime' => ($time),
-                 'phpversion' => (phpversion ())
-                 );
-    if (@$_POST["onymous"] == 'false') // send this data only if explicitly accepted
-    {
-        $current_user = wp_get_current_user();
-        $data['email'] = ($current_user->user_email);
-        $data['website'] = ($_SERVER['HTTP_HOST']);
-        $data['url'] = (get_site_url());
+	if (
+		isset( $_POST['_wpnonce'] ) &&
+		wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'cppolls-feedback' )
+	) {        
+        $cpcppolls_plugin_data = get_plugin_data( dirname(__FILE__).'/'.$cpcppolls_plugfile );
+        $cpcppolls_plugin_version = $cpcppolls_plugin_data['Version'];
+        $time = time() - get_option('installed_'.$cpcppolls_plugslug, '');
+        $data = array(
+                     'answer' => (@$_POST["answer"]),
+                     'otherplugin' => (@$_POST["opinfo"]),
+                     'otherinfo' => (@$_POST["oinfo"]),
+                     'plugin' => ($cpcppolls_plugin_data['Name']),
+                     'pluginv' => ($cpcppolls_plugin_version),
+                     'wordpress' => (get_bloginfo( 'version' )),
+                     'itime' => ($time),
+                     'phpversion' => (phpversion ())
+                     );
+        if (@$_POST["onymous"] == 'false') // send this data only if explicitly accepted
+        {
+            $current_user = wp_get_current_user();
+            $data['email'] = ($current_user->user_email);
+            $data['website'] = ($_SERVER['HTTP_HOST']);
+            $data['url'] = (get_site_url());
+        }
+        
+        //extract data from the post
+        //set POST variables
+        $url = 'https://wordpress.dwbooster.com/licensesystem/debug-data.php';
+        $fields = $data;
+        
+        wp_remote_post( 
+                         $url,
+                         array ( 'body' => $fields )
+                      );
+        
+	    wp_die(); // this is required to terminate immediately and return a proper response
     }
-
-    //extract data from the post
-    //set POST variables
-    $url = 'https://wordpress.dwbooster.com/licensesystem/debug-data.php';
-    $fields = $data;
-    
-    wp_remote_post( 
-                     $url,
-                     array ( 'body' => $fields )
-                  );
-    
-	wp_die(); // this is required to terminate immediately and return a proper response
 }
 
 
@@ -117,6 +122,7 @@ $(window).on('load',function() {
                                        var isAnonymous = $("input[name='cpabcanonymous']:checked").length > 0;
                                        var data = {
 		                                   	'action': 'cpcppolls_feedback',
+                                            '_wpnonce' : '<?php echo esc_js(wp_create_nonce( 'cppolls-feedback' )); ?>',
 		                                   	'answer': $("input[name='abcm_reason']:checked").val(),
                                             'opinfo': $("input[name='abcm_otherpinfo']").val(),
                                             'oinfo': $("input[name='abcm_otherinfo']").val(),
