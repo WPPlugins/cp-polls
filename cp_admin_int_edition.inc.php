@@ -37,7 +37,7 @@ else if ($_GET["item"] == 'css')
    
 <div id="normal-sortables" class="meta-box-sortables">
 
-<textarea name="editionarea" id="editionarea" style="width:100%" rows="20"><?php echo $saved_contents; ?></textarea> 
+<textarea name="editionarea" id="editionarea" style="width:100%" rows="20"><?php echo esc_textarea($saved_contents); ?></textarea> 
   
 </div> 
 

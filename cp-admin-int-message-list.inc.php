@@ -86,7 +86,7 @@ if ($this->item != 0) $cond .= " AND formid=".$this->item;
 $events = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_messages." WHERE 1=1 ".$cond." ORDER BY `time` DESC" );
 $total_pages = ceil(count($events) / $records_per_page);
 
-if ($message) echo "<div id='setting-error-settings_updated' class='updated settings-error'><p><strong>".$message."</strong></p></div>";
+if ($message) echo "<div id='setting-error-settings_updated' class='updated settings-error'><p><strong>".esc_html($message)."</strong></p></div>";
 
 $nonce = wp_create_nonce( 'cfpoll_update_actions_mlist' );
 
@@ -101,14 +101,14 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_mlist' );
  }
 </script>
 <div class="wrap">
-<h1><?php echo $this->plugin_name; ?> - Message List</h1>
+<h1><?php echo esc_html($this->plugin_name); ?> - Message List</h1>
 
 <input type="button" name="backbtn" value="Back to items list..." onclick="document.location='admin.php?page=<?php echo $this->menu_parameter; ?>';">
 
 
 <div id="normal-sortables" class="meta-box-sortables">
  <hr />
- <h3>This message list is from: <?php if ($this->item != 0) echo htmlentities($myform[0]->form_name); else echo 'All forms'; ?></h3>
+ <h3>This message list is from: <?php if ($this->item != 0) echo esc_html($myform[0]->form_name); else echo 'All forms'; ?></h3>
 </div>
 
 
@@ -169,7 +169,7 @@ echo paginate_links(  array(
 	  <tr class='<?php if (!($i%2)) { ?>alternate <?php } ?>author-self status-draft format-default iedit' valign="top">
         <td><?php echo $events[$i]->id; ?></td>
 		<td><?php echo substr($events[$i]->time,0,16); ?></td>
-		<td><?php echo sanitize_email($events[$i]->notifyto); ?></td>
+		<td><?php echo esc_html(sanitize_email($events[$i]->notifyto)); ?></td>
 		<td><?php 
 		       
 		        $data = $events[$i]->data;		        

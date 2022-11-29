@@ -157,13 +157,13 @@ else if (isset($_POST["CP_POLLS_rep_enable"]))
 }
 
 
-if ($message) echo "<div id='setting-error-settings_updated' class='updated settings-error'><p><strong>".$message."</strong></p></div>";
+if ($message) echo "<div id='setting-error-settings_updated' class='updated settings-error'><p><strong>".esc_html($message)."</strong></p></div>";
 
 $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
 
 ?>
 <div class="wrap">
-<h1><?php echo $this->plugin_name; ?></h1>
+<h1><?php echo esc_html($this->plugin_name); ?></h1>
 
 <script type="text/javascript">
  function cp_addItem()
@@ -326,7 +326,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
         </tr>  
         <tr valign="top">
         <th scope="row">Email Text (CSV file will be attached)</th>
-        <td><textarea type="text" name="CP_POLLS_rep_message" rows="3" cols="80"><?php echo esc_attr(get_option('CP_POLLS_rep_message', 'Attached you will find the data from the form submissions.')); ?></textarea></td>
+        <td><textarea type="text" name="CP_POLLS_rep_message" rows="3" cols="80"><?php echo esc_textarea(get_option('CP_POLLS_rep_message', 'Attached you will find the data from the form submissions.')); ?></textarea></td>
         </tr>        
         <tr valign="top">
         <th scope="row"></th>

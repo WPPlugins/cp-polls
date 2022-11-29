@@ -19,7 +19,7 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
 
 ?>
 <div class="wrap">
-<h1><?php echo $this->plugin_name; ?></h1>
+<h1><?php echo esc_html($this->plugin_name); ?></h1>
 
 <input type="button" name="backbtn" value="Back to items list..." onclick="document.location='options-general.php?page=<?php echo $this->menu_parameter; ?>';">
 <br /><br />
@@ -382,7 +382,7 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         </tr>        
         <tr valign="top">
         <th scope="row">Message</th>
-        <td><textarea type="text" name="fp_message" rows="6" cols="80"><?php echo $this->get_option('fp_message', CP_POLLS_DEFAULT_fp_message); ?></textarea></td>
+        <td><textarea type="text" name="fp_message" rows="6" cols="80"><?php echo esc_textarea($this->get_option('fp_message', CP_POLLS_DEFAULT_fp_message)); ?></textarea></td>
         </tr>                                                               
      </table>  
   </div>    
@@ -424,7 +424,7 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         </tr>  
         <tr valign="top">
         <th scope="row">Message</th>
-        <td><textarea type="text" name="cu_message" rows="6" cols="80"><?php echo $this->get_option('cu_message', CP_POLLS_DEFAULT_cu_message); ?></textarea></td>
+        <td><textarea type="text" name="cu_message" rows="6" cols="80"><?php echo esc_textarea($this->get_option('cu_message', CP_POLLS_DEFAULT_cu_message)); ?></textarea></td>
         </tr>        
      </table>  
   </div>    
@@ -550,7 +550,7 @@ if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$this->prefix.'_post_
         </tr>  
         <tr valign="top">
         <th scope="row">Email Text (CSV file will be attached with the submissions)</th>
-        <td><textarea type="text" name="rep_message" rows="3" cols="80"><?php echo $this->get_option('rep_message', 'Attached you will find the data from the form submissions.'); ?></textarea></td>
+        <td><textarea type="text" name="rep_message" rows="3" cols="80"><?php echo esc_textarea($this->get_option('rep_message', 'Attached you will find the data from the form submissions.')); ?></textarea></td>
         </tr>        
      </table>  
   </div>    

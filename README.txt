@@ -520,7 +520,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.67 =
 * Compatible with WP 6.1
 
+= 1.0.68 =
+* Translation fixes
+
 == Upgrade Notice ==
 
-= 1.0.67 =
-* Compatible with WP 6.1
+= 1.0.68 =
+* Translation fixes

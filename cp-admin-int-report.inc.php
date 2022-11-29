@@ -96,13 +96,13 @@ else
 ?>
 
 <div class="wrap">
-<h1><?php echo $this->plugin_name; ?> - Report</h1>
+<h1><?php echo esc_html($this->plugin_name); ?> - Report</h1>
 
 <input type="button" name="backbtn" value="Back to items list..." onclick="document.location='admin.php?page=<?php echo $this->menu_parameter; ?>';">
 
 <div id="normal-sortables" class="meta-box-sortables">
  <hr />
- <h3>This report is for: <?php if ($this->item != 0) echo htmlentities($myform[0]->form_name); else echo 'All forms'; ?></h3>
+ <h3>This report is for: <?php if ($this->item != 0) echo esc_html($myform[0]->form_name); else echo 'All forms'; ?></h3>
 </div>
 
 
@@ -196,7 +196,7 @@ else
   $count = 0;    
   foreach ($arr as $item => $value)
   {
-      echo $value.' times: '.(strlen($item)>50?substr($item,1,50).'...':substr($item,1));
+      echo $value.' times: '.esc_html(strlen($item)>50?substr($item,1,50).'...':substr($item,1));
       echo '<div style="width:'.round($value/$total*$totalsize).'px;border:1px solid black;margin-bottom:3px;font-size:9px;background-color:#'.$color_array[$count].'">'.round($value/$total*100,2).'%</div>';       
       $count++;
       if ($count >= count($color_array)) $count = count($color_array)-1;
