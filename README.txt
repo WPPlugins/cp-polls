@@ -526,7 +526,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.69 =
 * Compatible with WP 6.2
 
+= 1.0.70 =
+* WP 6.2 update
+
 == Upgrade Notice ==
 
-= 1.0.69 =
-* Compatible with WP 6.2
+= 1.0.70 =
+* WP 6.2 update

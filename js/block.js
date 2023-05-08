@@ -8,7 +8,7 @@ jQuery(function()
 
 		    var _wp$components = wp.components,
                  SelectControl = _wp$components.SelectControl,
-                 ServerSideRender = _wp$components.ServerSideRender;                
+                 ServerSideRender = wp.serverSideRender;                
                 
 			/* Plugin Category */
 			blocks.getCategories().push({slug: 'cppolls', title: 'CP Polls'}) ;
