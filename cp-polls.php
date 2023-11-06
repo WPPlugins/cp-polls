@@ -3,7 +3,7 @@
 Plugin Name: Polls CP
 Plugin URI: https://wordpress.dwbooster.com/forms/cp-polls
 Description: Create classic polls and advanced polls with dependant questions.
-Version: 1.0.70
+Version: 1.0.71
 Author: CodePeople
 Author URI: https://wordpress.dwbooster.com/forms/cp-polls
 License: GPL

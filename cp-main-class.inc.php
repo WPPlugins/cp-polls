@@ -520,7 +520,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
             if ($this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS) == 'false' || $this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS) == '')
                 $this->print_poll_results();
             else 
-                echo $this->get_option('poll_text_private', CP_POLLS_POLL_TEXT_PRIVATE); 
+                echo esc_html($this->get_option('poll_text_private', CP_POLLS_POLL_TEXT_PRIVATE)); 
             exit;
         }
 
@@ -668,7 +668,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
         if ($this->get_option('poll_private_reports', CP_POLLS_POLL_PRIVATE_REPORTS) == 'false')
             $this->print_poll_results();
         else 
-            echo $this->get_option('poll_text_private', CP_POLLS_POLL_TEXT_PRIVATE);
+            echo esc_html($this->get_option('poll_text_private', CP_POLLS_POLL_TEXT_PRIVATE));
         exit();
     }
 
@@ -721,12 +721,12 @@ class CP_Polls extends CP_POLLS_BaseClass {
                     }    
         }
         if ($form_setup[1][0]->title != '')
-            echo '<h1>'.$form_setup[1][0]->title.'</h1>';
+            echo '<h1>'.esc_html($form_setup[1][0]->title).'</h1>';
         $counter = 0;   
         foreach ($fields as $fieldname => $arr) 
             if (is_array($arr) && count($arr) > 0)
             {
-                echo '<div class="cpbox" id="cpres'.$counter.'"><div class="cpquestion">'.$fobjects[$fieldname].'</div>';
+                echo '<div class="cpbox" id="cpres'.$counter.'"><div class="cpquestion">'.esc_html($fobjects[$fieldname]).'</div>';
                 arsort($arr, SORT_NUMERIC);
                 $total = 0;
                 $totalsize = 100;
@@ -738,7 +738,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                 foreach ($arr as $item => $value)
                 {
                     echo '<div class="cpitem">';
-                    echo (strlen($item)>50?substr($item,1,50).'...':substr($item,1)).' ('.$value.' '. $this->get_option('poll_text_votes', CP_POLLS_POLL_TEXT_VOTES) .')';
+                    echo esc_html(strlen($item)>50?substr($item,1,50).'...':substr($item,1)).' ('.esc_html($value).' '. esc_html($this->get_option('poll_text_votes', CP_POLLS_POLL_TEXT_VOTES)) .')';
                     echo '<div class="cpbar" style="width:'.round($value/$total*$totalsize).'%;background-color:#'.$color_array[$count].'"><nobr>'.round($value/$total*100,2).'%</nobr></div>'; 
                     echo '</div>';      
                     $count++;
