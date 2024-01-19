@@ -532,7 +532,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.71 =
 * WP 6.4 update
 
+= 1.0.72 =
+* Better vote fraud control
+
 == Upgrade Notice ==
 
-= 1.0.71 =
-* WP 6.4 update
+= 1.0.72 =
+* Better vote fraud control

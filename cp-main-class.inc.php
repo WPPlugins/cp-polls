@@ -573,6 +573,11 @@ class CP_Polls extends CP_POLLS_BaseClass {
             exit;
     	}
 
+
+        $alreadyvoted = $this->has_already_voted();
+        if ($alreadyvoted) 
+            return;
+
         foreach ($_POST as $item => $value)
             $_POST[$item] = (is_array($value)?$value:stripcslashes($value));
             
@@ -592,6 +597,18 @@ class CP_Polls extends CP_POLLS_BaseClass {
                     $_POST[$item->name.$sequence] .= ($_POST[$item->name.$sequence."_".$i]!=''?($i==0?'':'-').$_POST[$item->name.$sequence."_".$i]:'');
                     unset($_POST[$item->name.$sequence."_".$i]);
                 }
+            }
+            else if (isset($_POST[$item->name.$sequence]) && ($item->ftype == 'fradio' || $item->ftype == 'fcheck' || $item->ftype == 'fdropdown'))
+            {
+                $tfound = false;
+                for ($j=0; $j < count($item->choices); $j++) 
+                    if ($_POST[$item->name.$sequence] == $item->choices[$j] || $_POST[$item->name.$sequence] == __($item->choices[$j],'cppolls'))
+                    {
+                        $tfound = true;
+                        break;
+                    }
+                if (!$tfound)
+                    unset($_POST[$item->name.$sequence]);
             }
         }
 
