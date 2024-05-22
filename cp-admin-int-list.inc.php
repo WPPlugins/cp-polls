@@ -229,7 +229,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
   
   <table cellspacing="10"> 
    <tr>
-    <th align="left">ID</th><th align="left">Poll Name</th><th align="left">&nbsp; &nbsp; Options</th><th align="left">Shorttag for Pages and Posts</th>
+    <th align="left">ID</th><th align="left">Poll Name</th><th align="left">&nbsp; &nbsp; Options</th><th align="left">Shortcode for Pages and Posts</th>
    </tr> 
 <?php  
 
@@ -242,14 +242,14 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
     <td nowrap><input type="text" name="calname_<?php echo $item->id; ?>" id="calname_<?php echo $item->id; ?>" value="<?php echo esc_attr($item->form_name); ?>" /></td>          
     
     <td nowrap>&nbsp; &nbsp; 
-                             <input type="button" name="calupdate_<?php echo $item->id; ?>" value="Update" onclick="cp_updateItem(<?php echo $item->id; ?>);" /> &nbsp; 
-                             <input type="button" name="calmanage_<?php echo $item->id; ?>" value="Settings" onclick="cp_manageSettings(<?php echo $item->id; ?>);" /> &nbsp;                              
+                             <input type="button" name="calupdate_<?php echo $item->id; ?>" value="Rename" onclick="cp_updateItem(<?php echo $item->id; ?>);" /> &nbsp; 
+                             <input type="button" name="calmanage_<?php echo $item->id; ?>" style="font-weight:bold" value="Settings" onclick="cp_manageSettings(<?php echo $item->id; ?>);" /> &nbsp;                              
                              <input type="button" name="calmessages_<?php echo $item->id; ?>" value="Votes" onclick="cp_viewMessages(<?php echo $item->id; ?>);" /> &nbsp;                              
                              <input type="button" name="calreport_<?php echo $item->id; ?>" value="Reports" onclick="cp_viewReport(<?php echo $item->id; ?>);" /> &nbsp;                              
                              <input type="button" name="calclone_<?php echo $item->id; ?>" value="Clone" onclick="cp_cloneItem(<?php echo $item->id; ?>);" /> &nbsp;                              
                              <input type="button" name="caldelete_<?php echo $item->id; ?>" value="Delete" onclick="cp_deleteItem(<?php echo $item->id; ?>);" />                             
     </td>
-    <td nowrap>[<?php echo $this->shorttag; ?> id="<?php echo $item->id; ?>"]</td>          
+    <td style="font-weight:bold;color: #006600;font-size:125%" nowrap>[<?php echo $this->shorttag; ?> id="<?php echo $item->id; ?>"]</td>          
    </tr>
 <?php  
    } 

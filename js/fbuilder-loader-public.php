@@ -7,39 +7,7 @@ fbuilderjQuery(function(){
 	$.fbuilder[ 'objName' ] = 'fbuilderjQuery';	
 	
 <?php
-	// Load Module files
-	try 
-	{
-        $md = dir( dirname( __FILE__ )."/modules" );
-		$modules_files = array();
-        while( false !== ( $entry = $md->read() ) ) 
-		{    
-            if ( strlen( $entry ) > 3 && is_dir( $md->path.'/'.$entry ) )
-			{
-				if ( file_exists( $md->path.'/'.$entry.'/public' ) )
-				{
-					$m = dir( $md->path.'/'.$entry.'/public' );
-					while( false !== ( $mentry = $m->read() ) )
-					{	
-						if( strlen( $mentry ) > 3 && strtolower( substr( $mentry, strlen( $mentry ) - 3 ) ) == '.js' )
-						{
-							$modules_files[] = $m->path.'/'.$mentry;
-						}
-					}
-				}	
-						
-			}			
-        }
-		sort( $modules_files );
-		foreach( $modules_files as $file )
-		{
-			require $file;
-		}
-	} 
-	catch (Exception $e) 
-	{
-        // ignore the error
-    }
+
 
 	// Load Control files
     require 'fbuilder-pro-public.jquery.js';
