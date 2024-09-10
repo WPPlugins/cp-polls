@@ -73,14 +73,14 @@ if ($this->item != 0)
     $myform = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM '.$wpdb->prefix.$this->table_items .' WHERE id=%d', $this->item) );
 
 
-$current_page = intval($_GET["p"]);
+$current_page = isset($_GET["p"]) ? intval($_GET["p"]) : 0;
 if (!$current_page) $current_page = 1;
 $records_per_page = 50;                                                                                  
 
 $cond = '';
-if ($_GET["search"] != '') $cond .= " AND (id=".intval($search)." OR data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
-if ($_GET["dfrom"] != '') $cond .= " AND (`time` >= '".esc_sql($_GET["dfrom"])."')";
-if ($_GET["dto"] != '') $cond .= " AND (`time` <= '".esc_sql($_GET["dto"])." 23:59:59')";
+if (!empty($_GET["search"])) $cond .= " AND (id=".intval($search)." OR data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
+if (!empty($_GET["dfrom"])) $cond .= " AND (`time` >= '".esc_sql($_GET["dfrom"])."')";
+if (!empty($_GET["dto"])) $cond .= " AND (`time` <= '".esc_sql($_GET["dto"])." 23:59:59')";
 if ($this->item != 0) $cond .= " AND formid=".$this->item;
 
 $events = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_messages." WHERE 1=1 ".$cond." ORDER BY `time` DESC" );
@@ -116,9 +116,9 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_mlist' );
  <input type="hidden" name="page" value="<?php echo $this->menu_parameter; ?>" />
  <input type="hidden" name="cal" value="<?php echo $this->item; ?>" />
  <input type="hidden" name="list" value="1" />
- <nobr>Search for: <input type="text" name="search" value="<?php echo esc_attr($_GET["search"]); ?>" /> &nbsp; &nbsp; &nbsp;</nobr> 
- <nobr>From: <input type="text" id="dfrom" name="dfrom" value="<?php echo esc_attr($_GET["dfrom"]); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
- <nobr>To: <input type="text" id="dto" name="dto" value="<?php echo esc_attr($_GET["dto"]); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
+ <nobr>Search for: <input type="text" name="search" value="<?php echo esc_attr( isset($_GET["search"]) ? $_GET["search"] : '' ); ?>" /> &nbsp; &nbsp; &nbsp;</nobr> 
+ <nobr>From: <input type="text" id="dfrom" name="dfrom" value="<?php echo esc_attr( isset($_GET["dfrom"]) ? $_GET["dfrom"] : '' ); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
+ <nobr>To: <input type="text" id="dto" name="dto" value="<?php echo esc_attr( isset($_GET["dto"]) ? $_GET["dto"] : '' ); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
  <nobr>Item: <select id="cal" name="cal">
           <option value="0">[All Items]</option>
    <?php
@@ -137,7 +137,7 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_mlist' );
 
 
 echo paginate_links(  array(
-    'base'         => 'admin.php?page='.$this->menu_parameter.'&cal='.$this->item.'&list=1%_%&dfrom='.urlencode($_GET["dfrom"]).'&dto='.urlencode($_GET["dto"]).'&search='.urlencode($_GET["search"]),
+    'base'         => 'admin.php?page='.$this->menu_parameter.'&cal='.$this->item.'&list=1%_%&dfrom='.esc_url(isset($_GET["dfrom"]) ? $_GET["dfrom"] : '' ).'&dto='.esc_url(isset($_GET["dto"]) ? $_GET["dto"] : '' ).'&search='.esc_url(isset($_GET["search"]) ? $_GET["search"] : '' ),
     'format'       => '&p=%#%',
     'total'        => $total_pages,
     'current'      => $current_page,

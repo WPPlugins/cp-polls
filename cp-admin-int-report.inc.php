@@ -13,8 +13,11 @@ global $wpdb;
 if ($this->item != 0)
     $myform = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM '.$wpdb->prefix.$this->table_items .' WHERE id=%d', $this->item) );
 
+if (!isset($_GET["p"]))
+	$current_page = 0;
+else
+    $current_page = intval($_GET["p"]);
 
-$current_page = intval($_GET["p"]);
 if (!$current_page) $current_page = 1;
 $records_per_page = 50;                                                                                  
 
@@ -22,13 +25,13 @@ $date_start = '';
 $date_end = '';
 
 $cond = '';
-if ($_GET["search"] != '') $cond .= " AND (data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
-if ($_GET["dfrom"] != '') 
+if (!empty($_GET["search"])) $cond .= " AND (data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
+if (!empty($_GET["dfrom"])) 
 { 
     $date_start = sanitize_text_field($_GET["dfrom"]);
     $cond .= " AND (`time` >= '".esc_sql($date_start)."')";    
 }    
-if ($_GET["dto"] != '') 
+if (!empty($_GET["dto"])) 
 {
     $date_end = sanitize_text_field($_GET["dto"]);
     $cond .= " AND (`time` <= '".esc_sql($date_end)." 23:59:59')";    
@@ -63,10 +66,20 @@ for ($i=0;$i<=23;$i++)
     else
         $hourly_messages .='0'.($i<23?',':'');
         
-if ($date_start == '')        
-    $date_start = substr(min(array_keys($fields["date"])),1);
-if ($date_end == '')        
-    $date_end = substr(max(array_keys($fields["date"])),1);
+if ($date_start == '')   
+{	
+    if (count($fields["date"]))
+        $date_start = substr(min(array_keys($fields["date"])),1);
+	else 
+		$date_start = date("Y-m-d");
+}
+if ($date_end == '') 
+{	   
+    if (count($fields["date"]))
+        $date_end = substr(max(array_keys($fields["date"])),1);
+	else 
+		$date_end = date("Y-m-d",strtotime("+30 days"));	
+}
 
 $daily_messages = '';
 $date = $date_start;    
@@ -98,7 +111,7 @@ else
 <div class="wrap">
 <h1><?php echo esc_html($this->plugin_name); ?> - Report</h1>
 
-<input type="button" name="backbtn" value="Back to items list..." onclick="document.location='admin.php?page=<?php echo $this->menu_parameter; ?>';">
+<input type="button" name="backbtn" value="Back to items list..." onclick="document.location='admin.php?page=<?php echo esc_attr($this->menu_parameter); ?>';">
 
 <div id="normal-sortables" class="meta-box-sortables">
  <hr />
@@ -107,23 +120,23 @@ else
 
 
 <form action="admin.php" method="get">
- <input type="hidden" name="page" value="<?php echo $this->menu_parameter; ?>" />
- <input type="hidden" name="cal" value="<?php echo $this->item; ?>" />
+ <input type="hidden" name="page" value="<?php echo esc_attr($this->menu_parameter); ?>" />
+ <input type="hidden" name="cal" value="<?php echo esc_attr($this->item); ?>" />
  <input type="hidden" name="report" value="1" />
  <input type="hidden" name="field" value="<?php echo esc_attr($_GET["field"]); ?>" />
- <nobr>Search for: <input type="text" name="search" value="<?php echo esc_attr($_GET["search"]); ?>" /> &nbsp; &nbsp; &nbsp;</nobr> 
- <nobr>From: <input type="text" id="dfrom" name="dfrom" value="<?php echo esc_attr($_GET["dfrom"]); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
- <nobr>To: <input type="text" id="dto" name="dto" value="<?php echo esc_attr($_GET["dto"]); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
+ <nobr>Search for: <input type="text" name="search" value="<?php echo esc_attr( !empty($_GET["search"]) ? $_GET["search"] : '' ); ?>" /> &nbsp; &nbsp; &nbsp;</nobr> 
+ <nobr>From: <input type="text" id="dfrom" name="dfrom" value="<?php echo esc_attr( !empty($_GET["dfrom"]) ? $_GET["dfrom"] : '' ); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
+ <nobr>To: <input type="text" id="dto" name="dto" value="<?php echo esc_attr( !empty($_GET["dto"]) ? $_GET["dto"] : '' ); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
  <nobr>Item: <select id="cal" name="cal">
           <option value="0">[All Items]</option>
    <?php
     $myrows = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_items );                                                                     
     foreach ($myrows as $item)  
-         echo '<option value="'.$item->id.'"'.(intval($item->id)==intval($this->item)?" selected":"").'>'.htmlentities($item->form_name).'</option>'; 
+         echo '<option value="'.esc_attr($item->id).'"'.(intval($item->id)==intval($this->item)?" selected":"").'>'.esc_html($item->form_name).'</option>'; 
    ?>
     </select></nobr>
  <nobr><span class="submit"><input type="submit" name="ds" value="Filter" /></span> &nbsp; &nbsp; &nbsp; 
- <span class="submit"><input type="submit" name="<?php echo $this->prefix; ?>_csv" value="Export to CSV" /></span></nobr>
+ <span class="submit"><input type="submit" name="<?php echo esc_attr($this->prefix); ?>_csv" value="Export to CSV" /></span></nobr>
 </form>
 
 <br />
@@ -133,7 +146,7 @@ else
    Submissions per day
  </div>
  <div class="canvas" id="cardiocontainer1" style="margin-left:10px;">
-  <canvas id="cardio1"  width="300" height="200" questions='[{"color":"#00f","values":[<?php echo $daily_messages; ?>]}]'></canvas>
+  <canvas id="cardio1"  width="300" height="200" questions='[{"color":"#00f","values":[<?php echo esc_attr($daily_messages); ?>]}]'></canvas>
  </div>
  <div style="padding-right:5px;padding-left:5px;color:#888888;">* Submissions per day in the selected date range.<br />&nbsp;&nbsp; Days from <?php echo esc_html($date_start); ?> to <?php echo esc_html($date_end); ?>.</div>
 </div> 
@@ -143,7 +156,7 @@ else
    Submissions per hour
  </div>
  <div class="canvas" id="cardiocontainer2" style="margin-left:10px;">
-  <canvas id="cardio2"  width="312" height="200" questions='[{"color":"#00f","values":[<?php echo $hourly_messages; ?>]}]'></canvas>
+  <canvas id="cardio2"  width="312" height="200" questions='[{"color":"#00f","values":[<?php echo esc_attr($hourly_messages); ?>]}]'></canvas>
  </div>
  <div style="padding-right:5px;padding-left:5px;color:#888888;">* Total submissions per hour in the selected date range.<br />&nbsp;&nbsp; Hours from 0 to 23.</div>
 </div> 
@@ -155,19 +168,19 @@ else
 <br />
 <a name="formrep"></a>
 <form action="admin.php#formrep" name="cfm_formrep" method="get">
- <input type="hidden" name="page" value="<?php echo $this->menu_parameter; ?>" />
- <input type="hidden" name="cal" value="<?php echo $this->item; ?>" />
+ <input type="hidden" name="page" value="<?php echo esc_attr($this->menu_parameter); ?>" />
+ <input type="hidden" name="cal" value="<?php echo esc_attr($this->item); ?>" />
  <input type="hidden" name="report" value="1" />
- <input type="hidden" name="search" value="<?php echo esc_attr($_GET["search"]); ?>" />
- <input type="hidden" id="dfrom" name="dfrom" value="<?php echo esc_attr($_GET["dfrom"]); ?>" />
- <input type="hidden" id="dto" name="dto" value="<?php echo esc_attr($_GET["dto"]); ?>" />    
+ <input type="hidden" name="search" value="<?php echo esc_attr( !empty($_GET["search"]) ? $_GET["search"] : '' ); ?>" />
+ <input type="hidden" id="dfrom" name="dfrom" value="<?php echo esc_attr( !empty($_GET["dfrom"]) ? $_GET["dfrom"] : '' ); ?>" />
+ <input type="hidden" id="dto" name="dto" value="<?php echo esc_attr( !empty($_GET["dto"]) ? $_GET["dto"] : '' ); ?>" />    
  <strong>Select field for the report:</strong><br />
  <select name="field" onchange="document.cfm_formrep.submit();">
  <?php
   $buffer = 0;
   foreach ($fields as $item => $value)
       if ($item != 'notifyto')    
-          $buffer = '<option value="'.esc_attr($item).'"'.($_GET["field"]==$item?' selected':'').'>'.$this->get_form_field_label($item,$form).'</option>' . $buffer;
+          $buffer = '<option value="'.esc_attr($item).'"'.($_GET["field"]==$item?' selected':'').'>'.esc_html($this->get_form_field_label($item,$form)).'</option>' . $buffer;
   echo $buffer;    
  ?>
  </select>
@@ -180,24 +193,30 @@ else
 
 <div style="border:1px solid black;width:650px;margin-right:10px;padding:0px;float:left;"> 
  <div style="border-bottom:1px solid black;padding:5px;background:#ECECEC;color:#21759B;font-weight: bold;">
-   Report of values for: <em><?php echo $this->get_form_field_label($_GET["field"],$form); ?></em>
+   Report of values for: <em><?php echo esc_html($this->get_form_field_label($_GET["field"],$form)); ?></em>
  </div>
  
 <div style="padding:10px;">
 <?php
-  $arr = $fields[$_GET["field"]];
+  if (isset($fields[sanitize_key($_GET["field"])]))
+      $arr = $fields[sanitize_key($_GET["field"])];
+  else 
+	  $arr = array();
+  if (!is_array($arr))
+	  $arr = array();
   arsort($arr, SORT_NUMERIC);
   $total = 0;
   $totalsize = 600;
   foreach ($arr as $item => $value)  
       $total += $value;
-  $max = max($arr);
+  $max = count($arr) ? max($arr) : 1;
+  if ($total == 0) $total = 1;
   $totalsize = round(600 / ($max/$total) );
   $count = 0;    
   foreach ($arr as $item => $value)
   {
       echo $value.' times: '.esc_html(strlen($item)>50?substr($item,1,50).'...':substr($item,1));
-      echo '<div style="width:'.round($value/$total*$totalsize).'px;border:1px solid black;margin-bottom:3px;font-size:9px;background-color:#'.$color_array[$count].'">'.round($value/$total*100,2).'%</div>';       
+      echo '<div style="width:'.round($value/$total*$totalsize).'px;border:1px solid black;margin-bottom:3px;font-size:9px;background-color:#'.esc_attr($color_array[$count]).'">'.round($value/$total*100,2).'%</div>';       
       $count++;
       if ($count >= count($color_array)) $count = count($color_array)-1;
   }    
