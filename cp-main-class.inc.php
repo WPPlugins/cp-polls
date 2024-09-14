@@ -269,16 +269,16 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
             wp_localize_script($this->prefix.'_builder_scriptcppolls', $this->prefix.'_fbuilder_config'.('_'.$this->print_counter), array('obj' =>
             '{"pub":true,"identifier":"'.('_'.$this->print_counter).'","messages": {
-            	                	"required": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_is_required', CP_POLLS_DEFAULT_vs_text_is_required)).'",
-            	                	"email": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_is_email', CP_POLLS_DEFAULT_vs_text_is_email)).'",
-            	                	"datemmddyyyy": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_datemmddyyyy', CP_POLLS_DEFAULT_vs_text_datemmddyyyy)).'",
-            	                	"dateddmmyyyy": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_dateddmmyyyy', CP_POLLS_DEFAULT_vs_text_dateddmmyyyy)).'",
-            	                	"number": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_number', CP_POLLS_DEFAULT_vs_text_number)).'",
-            	                	"digits": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_digits', CP_POLLS_DEFAULT_vs_text_digits)).'",
-            	                	"max": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_max', CP_POLLS_DEFAULT_vs_text_max)).'",
-            	                	"min": "'.str_replace(array('"'),array('\\"'),$this->get_option('vs_text_min', CP_POLLS_DEFAULT_vs_text_min)).'",
-    	                    	    "previous": "'.str_replace(array('"'),array('\\"'),$previous_label).'",
-    	                    	    "next": "'.str_replace(array('"'),array('\\"'),$next_label).'"
+            	                	"required": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_is_required', CP_POLLS_DEFAULT_vs_text_is_required))).'",
+            	                	"email": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_is_email', CP_POLLS_DEFAULT_vs_text_is_email))).'",
+            	                	"datemmddyyyy": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_datemmddyyyy', CP_POLLS_DEFAULT_vs_text_datemmddyyyy))).'",
+            	                	"dateddmmyyyy": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_dateddmmyyyy', CP_POLLS_DEFAULT_vs_text_dateddmmyyyy))).'",
+            	                	"number": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_number', CP_POLLS_DEFAULT_vs_text_number))).'",
+            	                	"digits": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_digits', CP_POLLS_DEFAULT_vs_text_digits))).'",
+            	                	"max": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_max', CP_POLLS_DEFAULT_vs_text_max))).'",
+            	                	"min": "'.str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_min', CP_POLLS_DEFAULT_vs_text_min))).'",
+    	                    	    "previous": "'.str_replace(array('"'),array('\\"'), esc_html($previous_label)).'",
+    	                    	    "next": "'.str_replace(array('"'),array('\\"'),esc_html($next_label)).'"
             	                }}'
             ));
         }
@@ -379,7 +379,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
                  <script type='text/javascript' src='<?php echo plugins_url('js/jquery.validate.js', __FILE__); ?>'></script>
                  <script type='text/javascript'>
                  /* <![CDATA[ */
-                 var <?php echo $this->prefix; ?>_fbuilder_config<?php echo '_'.$this->print_counter; ?> = {"obj":"{\"pub\":true,\"identifier\":\"<?php echo '_'.$this->print_counter; ?>\",\"messages\": {\n    \t                \t\"required\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_is_required', CP_POLLS_DEFAULT_vs_text_is_required));?>\",\n    \t                \t\"email\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_is_email', CP_POLLS_DEFAULT_vs_text_is_email));?>\",\n    \t                \t\"datemmddyyyy\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_datemmddyyyy', CP_POLLS_DEFAULT_vs_text_datemmddyyyy));?>\",\n    \t                \t\"dateddmmyyyy\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_dateddmmyyyy', CP_POLLS_DEFAULT_vs_text_dateddmmyyyy));?>\",\n    \t                \t\"number\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_number', CP_POLLS_DEFAULT_vs_text_number));?>\",\n    \t                \t\"digits\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_digits', CP_POLLS_DEFAULT_vs_text_digits));?>\",\n    \t                \t\"max\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_max', CP_POLLS_DEFAULT_vs_text_max));?>\",\n    \t                \t\"min\": \"<?php echo str_replace(array('"'),array('\\"'),$this->get_option('vs_text_min', CP_POLLS_DEFAULT_vs_text_min));?>\",\"previous\": \"<?php echo str_replace(array('"'),array('\\"'),$previous_label); ?>\",\"next\": \"<?php echo str_replace(array('"'),array('\\"'),$next_label); ?>\"\n    \t                }}"};
+                 var <?php echo $this->prefix; ?>_fbuilder_config<?php echo '_'.$this->print_counter; ?> = {"obj":"{\"pub\":true,\"identifier\":\"<?php echo '_'.$this->print_counter; ?>\",\"messages\": {\n    \t                \t\"required\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_is_required', CP_POLLS_DEFAULT_vs_text_is_required)));?>\",\n    \t                \t\"email\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_is_email', CP_POLLS_DEFAULT_vs_text_is_email)));?>\",\n    \t                \t\"datemmddyyyy\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_datemmddyyyy', CP_POLLS_DEFAULT_vs_text_datemmddyyyy)));?>\",\n    \t                \t\"dateddmmyyyy\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_dateddmmyyyy', CP_POLLS_DEFAULT_vs_text_dateddmmyyyy)));?>\",\n    \t                \t\"number\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_number', CP_POLLS_DEFAULT_vs_text_number)));?>\",\n    \t                \t\"digits\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_digits', CP_POLLS_DEFAULT_vs_text_digits)));?>\",\n    \t                \t\"max\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_max', CP_POLLS_DEFAULT_vs_text_max)));?>\",\n    \t                \t\"min\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($this->get_option('vs_text_min', CP_POLLS_DEFAULT_vs_text_min)));?>\",\"previous\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($previous_label)); ?>\",\"next\": \"<?php echo str_replace(array('"'),array('\\"'),esc_html($next_label)); ?>\"\n    \t                }}"};
                  /* ]]> */
                  </script>
                  <script type='text/javascript' src='<?php echo plugins_url('js/fbuilder-loader-public.php', __FILE__); ?>'></script>
@@ -939,61 +939,61 @@ class CP_Polls extends CP_POLLS_BaseClass {
                         array(
                               'form_structure' => $_POST['form_structure'],
                               
-                              'poll_limit' => $_POST['poll_limit'],
-                              'poll_private_reports' => $_POST['poll_private_reports'],
-                              'poll_see_results' => $_POST['poll_see_results'],
-                              'poll_text_seeres' => $_POST['poll_text_seeres'],
-                              'poll_text_private' => $_POST['poll_text_private'],
-                              'poll_text_votes' => $_POST['poll_text_votes'],
+                              'poll_limit' => sanitize_text_field($_POST['poll_limit']),
+                              'poll_private_reports' => sanitize_text_field($_POST['poll_private_reports']),
+                              'poll_see_results' => sanitize_text_field($_POST['poll_see_results']),
+                              'poll_text_seeres' => sanitize_text_field($_POST['poll_text_seeres']),
+                              'poll_text_private' => sanitize_text_field($_POST['poll_text_private']),
+                              'poll_text_votes' => sanitize_text_field($_POST['poll_text_votes']),
                               
-                              'fp_from_email' => $_POST['fp_from_email'],
-                              'fp_destination_emails' => $_POST['fp_destination_emails'],
-                              'fp_subject' => $_POST['fp_subject'],
-                              'fp_inc_additional_info' => $_POST['fp_inc_additional_info'],
-                              'fp_return_page' => $_POST['fp_return_page'],
+                              'fp_from_email' => sanitize_text_field($_POST['fp_from_email']),
+                              'fp_destination_emails' => sanitize_text_field($_POST['fp_destination_emails']),
+                              'fp_subject' => sanitize_text_field($_POST['fp_subject']),
+                              'fp_inc_additional_info' => sanitize_text_field($_POST['fp_inc_additional_info']),
+                              'fp_return_page' => sanitize_text_field($_POST['fp_return_page']),
                               'fp_message' => $_POST['fp_message'],
-                              'fp_emailformat' => $_POST['fp_emailformat'],
+                              'fp_emailformat' => sanitize_text_field($_POST['fp_emailformat']),
                               
-                              'cu_enable_copy_to_user' => $_POST['cu_enable_copy_to_user'],
-                              'cu_user_email_field' => (isset($_POST['cu_user_email_field']) ? $_POST['cu_user_email_field'] : ''),
-                              'cu_subject' => $_POST['cu_subject'],
+                              'cu_enable_copy_to_user' => sanitize_text_field($_POST['cu_enable_copy_to_user']),
+                              'cu_user_email_field' => sanitize_text_field(isset($_POST['cu_user_email_field']) ? $_POST['cu_user_email_field'] : ''),
+                              'cu_subject' => sanitize_text_field($_POST['cu_subject']),
                               'cu_message' => $_POST['cu_message'],
-                              'cu_emailformat' => $_POST['cu_emailformat'],
-                              'fp_emailfrommethod' => $_POST['fp_emailfrommethod'],
+                              'cu_emailformat' => sanitize_text_field($_POST['cu_emailformat']),
+                              'fp_emailfrommethod' => sanitize_text_field($_POST['fp_emailfrommethod']),
                               
                               //'vs_use_validation' => $_POST['vs_use_validation'],
-                              'vs_text_is_required' => $_POST['vs_text_is_required'],
-                              'vs_text_is_email' => $_POST['vs_text_is_email'],
-                              'vs_text_datemmddyyyy' => $_POST['vs_text_datemmddyyyy'],
-                              'vs_text_dateddmmyyyy' => $_POST['vs_text_dateddmmyyyy'],
-                              'vs_text_number' => $_POST['vs_text_number'],
-                              'vs_text_digits' => $_POST['vs_text_digits'],
-                              'vs_text_max' => $_POST['vs_text_max'],
-                              'vs_text_min' => $_POST['vs_text_min'],
-                              'vs_text_submitbtn' => $_POST['vs_text_submitbtn'],
-                              'vs_text_previousbtn' => $_POST['vs_text_previousbtn'],
-                              'vs_text_nextbtn' => $_POST['vs_text_nextbtn'],
+                              'vs_text_is_required' => sanitize_text_field($_POST['vs_text_is_required']),
+                              'vs_text_is_email' => sanitize_text_field($_POST['vs_text_is_email']),
+                              'vs_text_datemmddyyyy' => sanitize_text_field($_POST['vs_text_datemmddyyyy']),
+                              'vs_text_dateddmmyyyy' => sanitize_text_field($_POST['vs_text_dateddmmyyyy']),
+                              'vs_text_number' => sanitize_text_field($_POST['vs_text_number']),
+                              'vs_text_digits' => sanitize_text_field($_POST['vs_text_digits']),
+                              'vs_text_max' => sanitize_text_field($_POST['vs_text_max']),
+                              'vs_text_min' => sanitize_text_field($_POST['vs_text_min']),
+                              'vs_text_submitbtn' => sanitize_text_field($_POST['vs_text_submitbtn']),
+                              'vs_text_previousbtn' => sanitize_text_field($_POST['vs_text_previousbtn']),
+                              'vs_text_nextbtn' => sanitize_text_field($_POST['vs_text_nextbtn']),
                               
-                              'rep_enable' => $_POST['rep_enable'],
-                              'rep_days' => $_POST['rep_days'],
-                              'rep_hour' => $_POST['rep_hour'],
-                              'rep_emails' => $_POST['rep_emails'],
-                              'rep_subject' => $_POST['rep_subject'],
-                              'rep_emailformat' => $_POST['rep_emailformat'],
+                              'rep_enable' => sanitize_text_field($_POST['rep_enable']),
+                              'rep_days' => sanitize_text_field($_POST['rep_days']),
+                              'rep_hour' => sanitize_text_field($_POST['rep_hour']),
+                              'rep_emails' => sanitize_text_field($_POST['rep_emails']),
+                              'rep_subject' => sanitize_text_field($_POST['rep_subject']),
+                              'rep_emailformat' => sanitize_text_field($_POST['rep_emailformat']),
                               'rep_message' => $_POST['rep_message'],
                               
-                              'cv_enable_captcha' => @$_POST['cv_enable_captcha'],
-                              'cv_width' => $_POST['cv_width'],
-                              'cv_height' => $_POST['cv_height'],
-                              'cv_chars' => $_POST['cv_chars'],
-                              'cv_font' => $_POST['cv_font'],
-                              'cv_min_font_size' => $_POST['cv_min_font_size'],
-                              'cv_max_font_size' => $_POST['cv_max_font_size'],
-                              'cv_noise' => $_POST['cv_noise'],
-                              'cv_noise_length' => $_POST['cv_noise_length'],
-                              'cv_background' => str_replace('#','',$_POST['cv_background']),
-                              'cv_border' => str_replace('#','',$_POST['cv_border']),
-                              'cv_text_enter_valid_captcha' => $_POST['cv_text_enter_valid_captcha']
+                              'cv_enable_captcha' => sanitize_text_field( isset($_POST['cv_enable_captcha']) ? $_POST['cv_enable_captcha'] : 0 ),
+                              'cv_width' => sanitize_text_field($_POST['cv_width']),
+                              'cv_height' => sanitize_text_field($_POST['cv_height']),
+                              'cv_chars' => sanitize_text_field($_POST['cv_chars']),
+                              'cv_font' => sanitize_text_field($_POST['cv_font']),
+                              'cv_min_font_size' => sanitize_text_field($_POST['cv_min_font_size']),
+                              'cv_max_font_size' => sanitize_text_field($_POST['cv_max_font_size']),
+                              'cv_noise' => sanitize_text_field($_POST['cv_noise']),
+                              'cv_noise_length' => sanitize_text_field($_POST['cv_noise_length']),
+                              'cv_background' => sanitize_text_field(str_replace('#','',$_POST['cv_background'])),
+                              'cv_border' => sanitize_text_field(str_replace('#','',$_POST['cv_border'])),
+                              'cv_text_enter_valid_captcha' => sanitize_text_field($_POST['cv_text_enter_valid_captcha'])
     	                ), 
                         array( 'id' => $this->item )
                       );
