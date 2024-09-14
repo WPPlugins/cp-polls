@@ -904,10 +904,8 @@ class CP_Polls extends CP_POLLS_BaseClass {
                 $_POST[$item] = stripcslashes($value);        
         if (substr_count($_POST['editionarea'],"\\\""))
             $_POST["editionarea"] = stripcslashes($_POST["editionarea"]);
-        if ($_POST["cfwpp_edit"] == 'js')   
-            update_option('CP_POLLS_JS', base64_encode($_POST["editionarea"]));  
-        else if ($_POST["cfwpp_edit"] == 'css')  
-            update_option('CP_POLLS_CSS', base64_encode($_POST["editionarea"]));  
+        if ($_POST["cfwpp_edit"] == 'css')  
+            update_option('CP_POLLS_CSS', base64_encode(sanitize_textarea_field($_POST["editionarea"])));  
     }
     
     

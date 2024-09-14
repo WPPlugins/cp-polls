@@ -377,10 +377,8 @@ $nonce = wp_create_nonce( 'cfpoll_update_actions_plist' );
   <div id="metabox_basic_settings" class="postbox" >
   <h3 class='hndle' style="padding:5px;"><span>Customization Area</span></h3>
   <div class="inside"> 
-      <p>Use this area to add custom CSS styles or custom scripts. These styles and scripts will be keep safe even after updating the plugin.</p>
+      <p>Use this area to add custom CSS styles or custom scripts. These styles will be keep safe even after updating the plugin.</p>
       <input type="button" onclick="cp_editArea('css');" name="gobtn3" value="Add Custom Styles" />
-      &nbsp; &nbsp; &nbsp;      
-      <input type="button" onclick="cp_editArea('js');" name="gobtn2" value="Add Custom JavaScript" />
   </div>    
  </div> 
 

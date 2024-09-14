@@ -16,8 +16,6 @@ $plugslug = $this->menu_parameter;
 if ( 'POST' == $_SERVER['REQUEST_METHOD'] && isset( $_POST[$cpid.'_post_edition'] ) )
     echo "<div id='setting-error-settings_updated' class='updated settings-error'> <p><strong>Settings saved.</strong></p></div>";
 
-if ($_GET["item"] == 'js')
-    $saved_contents = base64_decode(get_option($cpid.'_JS', ''));
 else if ($_GET["item"] == 'css')
     $saved_contents = base64_decode(get_option($cpid.'_CSS', ''));
 
