@@ -3,8 +3,8 @@ Contributors: codepeople
 Donate link: https://wordpress.dwbooster.com/forms/cp-polls
 Tags: poll,polls,voting,survey,vote
 Requires at least: 3.0.5
-Tested up to: 6.7
-Stable tag: 1.0.79
+Tested up to: 6.8
+Stable tag: 1.0.80
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -558,7 +558,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.79 =
 * Older WP versions compatibility update
 
+= 1.0.80 =
+* Compatible with WP 6.8
+
 == Upgrade Notice ==
 
-= 1.0.79 =
-* Older WP versions compatibility update
+= 1.0.80 =
+* Compatible with WP 6.8
