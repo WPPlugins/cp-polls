@@ -5,6 +5,7 @@
 	{
 		value = $('<div/>').text(value).html()
 		value = value.replace(/"/g, "&quot;");
+        value = value.replace( /</g, '&gt;' );
 		return value;
 	};
 	
@@ -302,7 +303,7 @@
 				formtemplate:"",
 				display:function()
 				{
-					return '<div class="fform" id="field"><div class="arrow ui-icon ui-icon-play "></div><h1>'+this.title+'</h1><span>'+this.description+'</span></div>';
+					return '<div class="fform" id="field"><div class="arrow ui-icon ui-icon-play "></div><h1>'+$.fbuilder.htmlEncode(this.title)+'</h1><span>'+$.fbuilder.htmlEncode(this.description)+'</span></div>';
 				},
 				
 				showAllSettings:function()
@@ -338,7 +339,7 @@
 						template += '<option value="'+$.fbuilder.showSettings.formTemplateDic[i].prefix+'" ' + selected + '>'+$.fbuilder.showSettings.formTemplateDic[i].title+'</option>';
 					}	
 					
-					return '<div><label>Form Name</label><input class="large" name="fTitle" id="fTitle" value="'+$.fbuilder.htmlEncode(this.title)+'" /></div><div><label>Description</label><textarea class="large" name="fDescription" id="fDescription">'+this.description+'</textarea></div><div><label>Label Placement</label><br /><select name="fLayout" id="fLayout" class="large">'+layout+'</select></div><div><label>Form Template</label><br /><select name="fTemplate" id="fTemplate" class="large">'+template+'</select></div><br /><div><span id="fTemplateThumbnail" style="float:left;padding-right:10px;">'+thumbnail+'</span><span  id="fTemplateDescription" style="float:left;">'+description+'</span></div>' ;
+					return '<div><label>Form Name</label><input class="large" name="fTitle" id="fTitle" value="'+$.fbuilder.htmlEncode(this.title)+'" /></div><div><label>Description</label><textarea class="large" name="fDescription" id="fDescription">'+$.fbuilder.htmlEncode(this.description)+'</textarea></div><div><label>Label Placement</label><br /><select name="fLayout" id="fLayout" class="large">'+layout+'</select></div><div><label>Form Template</label><br /><select name="fTemplate" id="fTemplate" class="large">'+template+'</select></div><br /><div><span id="fTemplateThumbnail" style="float:left;padding-right:10px;">'+thumbnail+'</span><span  id="fTemplateDescription" style="float:left;">'+$.fbuilder.htmlEncode(description)+'</span></div>' ;
 				}
 			}
 		);
@@ -483,13 +484,13 @@
 		formTemplateDic: {}, // Form Template dictionary
 		showTitle: function(f,v) 
 		{
-			var str = '<label>Field Label</label><textarea class="large" name="sTitle" id="sTitle">'+v+'</textarea>';
+			var str = '<label>Field Label</label><textarea class="large" name="sTitle" id="sTitle">'+$.fbuilder.htmlEncode(v)+'</textarea>';
 			if (v=="Page Break") str = "";
 			return '<label>Field Type: '+$.fbuilder[ 'getNameByIdFromType' ](f)+'</label><br /><br />'+str;
 		},
 		showName: function(v1,v2) 
 		{
-			return '<div><label>Short label (optional) [<a class="helpfbuilder" text="The short label is used at title for the column when exporting the form data to CSV files.\n\nIf the short label is empty then, the field label will be used for the CSV file.">help?</a>] :</label><input class="large" name="sShortlabel" id="sShortlabel" value="'+v2+'" /></div>'+
+			return '<div><label>Short label (optional) [<a class="helpfbuilder" text="The short label is used at title for the column when exporting the form data to CSV files.\n\nIf the short label is empty then, the field label will be used for the CSV file.">help?</a>] :</label><input class="large" name="sShortlabel" id="sShortlabel" value="'+$.fbuilder.htmlEncode(v2)+'" /></div>'+
 				   '<div><label>Field tag for the message (optional):</label><input readonly="readonly" class="large" name="sNametag" id="sNametag" value="&lt;%'+v1+'%&gt;" />'+
 				   '<input style="display:none" readonly="readonly" class="large" name="sName" id="sName" value="'+v1+'" /></div>';
 		},
@@ -529,7 +530,7 @@
 		},
 		showCsslayout: function(v) 
 		{
-			return '<label>Additional CSS Class</label><input class="large" name="sCsslayout" id="sCsslayout" value="'+v+'" />';
+			return '<label>Additional CSS Class</label><input class="large" name="sCsslayout" id="sCsslayout" value="'+$.fbuilder.htmlEncode(v)+'" />';
 		}
 	};
 	

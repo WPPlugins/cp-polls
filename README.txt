@@ -4,7 +4,7 @@ Donate link: https://wordpress.dwbooster.com/forms/cp-polls
 Tags: poll,polls,voting,survey,vote
 Requires at least: 3.0.5
 Tested up to: 6.8
-Stable tag: 1.0.80
+Stable tag: 1.0.81
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,8 @@ To install Polls CP, follow these steps:
 5.	To insert the poll form into some content or post use the icon that will appear when editing contents
 
 == Frequently Asked Questions ==
+= Where do I report security bugs found in this plugin? =
+Please report security bugs found in the source code of the CP Polls plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/4b000d25-3584-4aa3-8ccf-5d68e66e70df). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
 = Q: How can I display the poll results in a separate page? =
 
@@ -159,46 +161,7 @@ For example if you want to put two fields into the same horizontal line then spe
 
 = Q: How can I apply CSS styles to the poll questions? =
 
-A: To modify the **whole styles of the poll form fields and labels**, add the needed styles into the "Customization area >> Add Custom Styles" (at the bottom of the page that contains the list of polls):
-
-* **Change the styles of all the field labels:**
-
-        #fbuilder, #fbuilder label, #fbuilder span {
-        color: #00f;
-        }
-
-* **Change the poll vote button:**
-
-        #fbuilder .pbSubmit {
-        color: #00f;
-        font-weight: bold;
-        }
-                
-* **Change the "poll title" and "header description":**
-
-        #fbuilder .fform h1 {font-size:32px;}
-        #fbuilder .fform span {font-size:16px;}
-
-**On the other hand to modify only a specific field into the poll form:**
-
-* **Step #1:** Into the poll  form builder, click a field to edit its details, there is a setting there named "Add CSS Layout Keywords".
-
-* **Step #2:** You can add a class name into that field, so the style specified into the CSS class will be applied to that field.
-
-* **Step #3 (Note):** Don't add style rules directly there in the poll form builder but the name of a CSS class.
-
-* **Step #4:** You can place the CSS class either into the CSS file of your template or add the needed styles into the "Customization area >> Add Custom Styles" (at the bottom of the page that contains the list of polls).
-
-**Examples:** Add a class named "specialclass" into the setting "Add CSS Layout Keywords" and add one of these CSS rules into the mentioned file: 
-
-* For changing the field label:
-
-        .specialclass label {
-        color: #00f;
-        }
-
-
-To get the modifications shown into the public poll form you may have to refresh the page twice or clear the browser cache to be sure that the old CSS styles aren't still being shown from the cache.
+A: Details about customizing CSS at the [FAQ page](https://wordpress.dwbooster.com/faq/cp-polls#q213)
 
 == Other Notes ==
 
@@ -561,7 +524,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.80 =
 * Compatible with WP 6.8
 
+= 1.0.81 =
+* Form builder fixes
+
 == Upgrade Notice ==
 
-= 1.0.80 =
-* Compatible with WP 6.8
+= 1.0.81 =
+* Form builder fixes

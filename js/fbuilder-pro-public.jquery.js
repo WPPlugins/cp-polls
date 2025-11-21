@@ -5,6 +5,7 @@
 	{
 		value = $('<div/>').text(value).html()
 		value = value.replace(/"/g, "&quot;");
+        value = value.replace( /</g, '&gt;' );
 		return value;
 	};
 	
@@ -220,7 +221,7 @@
 				formlayout:"top_aligned",
 				formtemplate:"",
 				show:function(){
-					 return '<div class="fform" id="field">'+(this.title!=''?'<h1>'+this.title+'</h1>':'')+(this.description!=''?'<span>'+this.description+'</span>':'')+'</div>';
+					 return '<div class="fform" id="field">'+(this.title!=''?'<h1>'+$.fbuilder.htmlEncode(this.title)+'</h1>':'')+(this.description!=''?'<span>'+$.fbuilder.htmlEncode(this.description)+'</span>':'')+'</div>';
 				}
 			});
 		
