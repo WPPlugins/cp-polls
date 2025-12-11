@@ -3,9 +3,9 @@ Contributors: codepeople
 Donate link: https://wordpress.dwbooster.com/forms/cp-polls
 Tags: poll,polls,voting,survey,vote
 Requires at least: 3.0.5
-Tested up to: 6.8
-Stable tag: 1.0.81
-License: GPLv2 or later
+Tested up to: 6.9
+Stable tag: 1.0.82
+License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 Create classic polls and advanced polls with dependant questions. Voting / survey system.
@@ -527,7 +527,10 @@ When you click a field already added into the poll form builder area, you can ed
 = 1.0.81 =
 * Form builder fixes
 
+= 1.0.82 =
+* Compatible with WP 6.9
+
 == Upgrade Notice ==
 
-= 1.0.81 =
-* Form builder fixes
+= 1.0.82 =
+* Compatible with WP 6.9

@@ -47,14 +47,20 @@ $fields["ip"] = array();
 $fields["notifyto"] = array();
 foreach ($events as $item)
 {
+    if (!isset($fields["date"]["k".substr($item->time,0,10)])) $fields["date"]["k".substr($item->time,0,10)] = 0;
     $fields["date"]["k".substr($item->time,0,10)]++;
+    if (!isset($fields["time"]["k".substr($item->time,11,2)])) $fields["time"]["k".substr($item->time,11,2)] = 0;
     $fields["time"]["k".substr($item->time,11,2)]++;
+    if (!isset($fields["notifyto"]["k".$item->notifyto])) $fields["notifyto"]["k".$item->notifyto] = 0;
     $fields["notifyto"]["k".$item->notifyto]++;
+    if (!isset($fields["ip"]["k".$item->ipaddr])) $fields["ip"]["k".$item->ipaddr] = 0;
     $fields["ip"]["k".$item->ipaddr]++;
     $params = unserialize($item->posted_data);
     foreach ($params as $param => $value)
-        if (strlen($value) < 100)
+        if (strlen($value) < 100) {
+            if (!isset($fields[$param]["k".$value])) $fields[$param]["k".$value] = 0;
             $fields[$param]["k".$value]++;    
+        }
 }
 
 

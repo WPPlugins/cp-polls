@@ -392,11 +392,11 @@ class CP_Polls extends CP_POLLS_BaseClass {
     /* Code for the admin area */
 
     public function plugin_page_links($links) {
-        $customAdjustments_link = '<a href="https://wordpress.org/support/plugin/cp-polls#new-post">'.__('Support','cppolls').'</a>';
+        $customAdjustments_link = '<a href="https://wordpress.org/support/plugin/cp-polls#new-post">'.esc_html(__('Support','cp-polls')).'</a>';
     	array_unshift($links, $customAdjustments_link);
-        $settings_link = '<a href="options-general.php?page='.$this->menu_parameter.'">'.__('Settings','cppolls').'</a>';
+        $settings_link = '<a href="options-general.php?page='.$this->menu_parameter.'">'.esc_html(__('Settings','cp-polls')).'</a>';
     	array_unshift($links, $settings_link);
-    	$help_link = '<a href="'.$this->plugin_URL.'">'.__('Help','cppolls').'</a>';
+    	$help_link = '<a href="'.$this->plugin_URL.'">'.esc_html(__('Help','cp-polls')).'</a>';
     	array_unshift($links, $help_link);
     	return $links;
     }
@@ -410,7 +410,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
 
 
     function insert_button() {
-        print '<a href="javascript:send_to_editor(\'[CP_POLLS]\');" title="'.__('Insert','cppolls').' '.$this->plugin_name.'"><img hspace="5" src="'.plugins_url('/images/cp_form.gif', __FILE__).'" alt="'.__('Insert','cppolls').' '.$this->plugin_name.'" /></a>';
+        print '<a href="javascript:send_to_editor(\'[CP_POLLS]\');" title="'.esc_attr(__('Insert','cp-polls')).' '.esc_attr($this->plugin_name).'"><img hspace="5" src="'.plugins_url('/images/cp_form.gif', __FILE__).'" alt="'.esc_attr(__('Insert','cp-polls')).' '.esc_attr($this->plugin_name).'" /></a>';
     }
 
 
@@ -602,7 +602,7 @@ class CP_Polls extends CP_POLLS_BaseClass {
             {
                 $tfound = false;
                 for ($j=0; $j < count($item->choices); $j++) 
-                    if ($_POST[$item->name.$sequence] == $item->choices[$j] || $_POST[$item->name.$sequence] == __($item->choices[$j],'cppolls'))
+                    if ($_POST[$item->name.$sequence] == $item->choices[$j] || $_POST[$item->name.$sequence] == __($item->choices[$j],'cp-polls'))
                     {
                         $tfound = true;
                         break;
@@ -1133,21 +1133,21 @@ class CP_Polls extends CP_POLLS_BaseClass {
     {
         $form_data = json_decode($this->cleanJSON($str));      
         
-        $form_data[1][0]->title = __($form_data[1][0]->title,'cppolls');   
-        $form_data[1][0]->description = __($form_data[1][0]->description,'cppolls');   
+        $form_data[1][0]->title = esc_html(__($form_data[1][0]->title,'cp-polls'));   
+        $form_data[1][0]->description = esc_html(__($form_data[1][0]->description,'cp-polls'));   
               
         for ($i=0; $i < count($form_data[0]); $i++)    
         {
-            $form_data[0][$i]->title = __($form_data[0][$i]->title,'cppolls');   
-            $form_data[0][$i]->userhelpTooltip = __($form_data[0][$i]->userhelpTooltip,'cppolls'); 
-            $form_data[0][$i]->userhelp = __($form_data[0][$i]->userhelp,'cppolls'); 
+            $form_data[0][$i]->title = esc_html(__($form_data[0][$i]->title,'cp-polls'));   
+            $form_data[0][$i]->userhelpTooltip = esc_html(__($form_data[0][$i]->userhelpTooltip,'cp-polls')); 
+            $form_data[0][$i]->userhelp = esc_html(__($form_data[0][$i]->userhelp,'cp-polls')); 
             if ($form_data[0][$i]->ftype == 'fCommentArea')
-                $form_data[0][$i]->userhelp = __($form_data[0][$i]->userhelp,'cppolls');   
+                $form_data[0][$i]->userhelp = esc_html(__($form_data[0][$i]->userhelp,'cp-polls'));   
             else 
                 if ($form_data[0][$i]->ftype == 'fradio' || $form_data[0][$i]->ftype == 'fcheck' || $form_data[0][$i]->ftype == 'fradio')    
                 {
                     for ($j=0; $j < count($form_data[0][$i]->choices); $j++)  
-                        $form_data[0][$i]->choices[$j] = __($form_data[0][$i]->choices[$j],'cppolls'); 
+                        $form_data[0][$i]->choices[$j] = esc_html(__($form_data[0][$i]->choices[$j],'cp-polls')); 
                 } 
         }    
         $str = json_encode($form_data);
