@@ -1,337 +1,348 @@
 <?php
 
-if ( !is_admin() )
-{
-    echo 'Direct access not allowed.';
-    exit;
+if ( ! defined( 'ABSPATH' ) || ! is_admin() || ! $this->is_administrator() ) {
+    wp_die( esc_html__( 'Direct access not allowed.', 'cp-polls' ), 403 );
 }
-
-$this->item = intval($_GET["cal"]);
 
 global $wpdb;
 
-if ($this->item != 0)
-    $myform = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM '.$wpdb->prefix.$this->table_items .' WHERE id=%d', $this->item) );
+$this->setId( isset( $_GET['cal'] ) ? absint( $_GET['cal'] ) : 0 );
+$items_table = $wpdb->prefix . $this->table_items;
+$msg_table   = $wpdb->prefix . $this->table_messages;
 
-
-$current_page = intval($_GET["p"]);
-if (!$current_page) $current_page = 1;
-$records_per_page = 50;                                                                                  
-
-$date_start = '';
-$date_end = '';
-
-$cond = '';
-if ($_GET["search"] != '') $cond .= " AND (data like '%".esc_sql($_GET["search"])."%' OR posted_data LIKE '%".esc_sql($_GET["search"])."%')";
-if ($_GET["dfrom"] != '') 
-{ 
-    $date_start = sanitize_text_field($_GET["dfrom"]);
-    $cond .= " AND (`time` >= '".esc_sql($date_start)."')";    
-}    
-if ($_GET["dto"] != '') 
-{
-    $date_end = sanitize_text_field($_GET["dto"]);
-    $cond .= " AND (`time` <= '".esc_sql($date_end)." 23:59:59')";    
-}    
-if ($this->item != 0) $cond .= " AND formid=".$this->item;
-
-$events = $wpdb->get_results( "SELECT ipaddr,time,notifyto,posted_data FROM ".$wpdb->prefix.$this->table_messages." WHERE 1=1 ".$cond." ORDER BY `time` DESC" );
-
-// general initialization
-$fields = array();
-$fields["date"] = array();
-$fields["ip"] = array();
-$fields["notifyto"] = array();
-foreach ($events as $item)
-{
-    $fields["date"]["k".substr($item->time,0,10)]++;
-    $fields["time"]["k".substr($item->time,11,2)]++;
-    $fields["notifyto"]["k".$item->notifyto]++;
-    $fields["ip"]["k".$item->ipaddr]++;
-    $params = unserialize($item->posted_data);
-    foreach ($params as $param => $value)
-        if (strlen($value) < 100)
-            $fields[$param]["k".$value]++;    
+$myform = array();
+if ( $this->item > 0 ) {
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $myform = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$items_table}` WHERE id = %d LIMIT 1", absint( $this->item ) ) );
 }
 
+$search     = isset( $_GET['search'] ) ? sanitize_text_field( wp_unslash( $_GET['search'] ) ) : '';
+$date_start = isset( $_GET['dfrom'] ) ? sanitize_text_field( wp_unslash( $_GET['dfrom'] ) ) : '';
+$date_end   = isset( $_GET['dto'] ) ? sanitize_text_field( wp_unslash( $_GET['dto'] ) ) : '';
 
-// line graphs
-$hourly_messages = '';
-for ($i=0;$i<=23;$i++)
-    if (isset($fields['time']['k'.($i<10?'0':'').$i])) 
-        $hourly_messages .= $fields['time']['k'.($i<10?'0':'').$i].($i<23?',':'');
-    else
-        $hourly_messages .='0'.($i<23?',':'');
-        
-if ($date_start == '')        
-    $date_start = substr(min(array_keys($fields["date"])),1);
-if ($date_end == '')        
-    $date_end = substr(max(array_keys($fields["date"])),1);
+if ( ! $this->is_valid_ymd_date( $date_start ) ) {
+    $date_start = '';
+}
+if ( ! $this->is_valid_ymd_date( $date_end ) ) {
+    $date_end = '';
+}
 
-$daily_messages = '';
-$date = $date_start;    
-while ($date <= $date_end) 
-{
-    if (isset($fields['date']['k'.$date])) 
-        $daily_messages .= ','.$fields['date']['k'.$date];
-    else
-        $daily_messages .=',0';
-    $date = date("Y-m-d",strtotime($date." +1 day"));    
-}   
-$daily_messages = substr($daily_messages,1);
+$where_clauses = array( '1 = 1' );
+$where_args    = array();
 
-if (!isset($_GET["field"])) $_GET["field"] = 'time';
+if ( '' !== $search ) {
+    $like            = '%' . $wpdb->esc_like( $search ) . '%';
+    $where_clauses[] = '(data LIKE %s OR posted_data LIKE %s)';
+    $where_args[]    = $like;
+    $where_args[]    = $like;
+}
+if ( '' !== $date_start ) {
+    $where_clauses[] = '`time` >= %s';
+    $where_args[]    = $date_start . ' 00:00:00';
+}
+if ( '' !== $date_end ) {
+    $where_clauses[] = '`time` <= %s';
+    $where_args[]    = $date_end . ' 23:59:59';
+}
+if ( $this->item > 0 ) {
+    $where_clauses[] = 'formid = %d';
+    $where_args[]    = absint( $this->item );
+}
 
-$color_array = array(/**'ff0000',*/'ff4500','ff6347','f08080', 'ff7f50', 'ff8c00', 'ffa500', 'ffa07a', 'fa8072', 'e9967a', 'f5deb3', 'ffe4c4', 'ffebcd', 'ffefd5');
+$sql = "SELECT ipaddr, time, posted_data FROM `{$msg_table}` WHERE " . implode( ' AND ', $where_clauses ) . ' ORDER BY `time` DESC';
+if ( ! empty( $where_args ) ) {
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+    $events = $wpdb->get_results( $wpdb->prepare( $sql, $where_args ) );
+} else {
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+    $events = $wpdb->get_results( $sql );
+}
 
+$effective_ip_mode = $this->item > 0
+    ? $this->get_effective_ip_mode()
+    : (string) $this->get_gdpr_option( 'ip_mode', CP_POLLS_DEFAULT_GDPR_IP_MODE );
+$show_ip_report    = in_array( $effective_ip_mode, array( 'anonymize', 'full' ), true );
 
-if ($this->item)
-{
-    $form = json_decode($this->cleanJSON($this->get_option('form_structure', CP_POLLS_DEFAULT_form_structure)));
-    $form = $form[0];
-}    
-else
-    $form = array();
-            
+$fields         = array();
+$fields['date'] = array();
+$fields['time'] = array();
+if ( $show_ip_report ) {
+    $fields['ip'] = array();
+}
+
+$total_in_range = is_array( $events ) ? count( $events ) : 0;
+
+if ( is_array( $events ) ) {
+    foreach ( $events as $ev ) {
+        $day_key  = 'k' . substr( (string) $ev->time, 0, 10 );
+        $hour_key = 'k' . substr( (string) $ev->time, 11, 2 );
+
+        if ( ! isset( $fields['date'][ $day_key ] ) ) {
+            $fields['date'][ $day_key ] = 0;
+        }
+        $fields['date'][ $day_key ]++;
+
+        if ( ! isset( $fields['time'][ $hour_key ] ) ) {
+            $fields['time'][ $hour_key ] = 0;
+        }
+        $fields['time'][ $hour_key ]++;
+
+        if ( $show_ip_report && '' !== $ev->ipaddr && ! $this->is_hashed_ip( $ev->ipaddr ) ) {
+            $ip_key = 'k' . (string) $ev->ipaddr;
+            if ( ! isset( $fields['ip'][ $ip_key ] ) ) {
+                $fields['ip'][ $ip_key ] = 0;
+            }
+            $fields['ip'][ $ip_key ]++;
+        }
+
+        $params = $this->decode_posted_data( $ev->posted_data );
+        foreach ( $params as $param => $value ) {
+            if ( $this->is_internal_param_key( $param ) ) {
+                continue;
+            }
+            $val_str = is_array( $value ) ? implode( ', ', $value ) : (string) $value;
+            if ( '' === $val_str || strlen( $val_str ) >= 100 ) {
+                continue;
+            }
+            $vk = 'k' . $val_str;
+            if ( ! isset( $fields[ $param ][ $vk ] ) ) {
+                $fields[ $param ][ $vk ] = 0;
+            }
+            $fields[ $param ][ $vk ]++;
+        }
+    }
+}
+
+$hourly_values = array();
+for ( $i = 0; $i <= 23; $i++ ) {
+    $hk              = 'k' . sprintf( '%02d', $i );
+    $hourly_values[] = isset( $fields['time'][ $hk ] ) ? (int) $fields['time'][ $hk ] : 0;
+}
+
+if ( '' === $date_start ) {
+    if ( ! empty( $fields['date'] ) ) {
+        $candidate  = substr( (string) min( array_keys( $fields['date'] ) ), 1 );
+        $date_start = $this->is_valid_ymd_date( $candidate ) ? $candidate : gmdate( 'Y-m-d' );
+    } else {
+        $date_start = gmdate( 'Y-m-d' );
+    }
+}
+if ( '' === $date_end ) {
+    if ( ! empty( $fields['date'] ) ) {
+        $candidate = substr( (string) max( array_keys( $fields['date'] ) ), 1 );
+        $date_end  = $this->is_valid_ymd_date( $candidate ) ? $candidate : gmdate( 'Y-m-d', strtotime( '+30 days' ) );
+    } else {
+        $date_end = gmdate( 'Y-m-d', strtotime( '+30 days' ) );
+    }
+}
+if ( $date_start > $date_end ) {
+    $tmp        = $date_start;
+    $date_start = $date_end;
+    $date_end   = $tmp;
+}
+
+$daily_values = array();
+$start_dt     = DateTime::createFromFormat( 'Y-m-d', $date_start );
+$end_dt       = DateTime::createFromFormat( 'Y-m-d', $date_end );
+if ( false !== $start_dt && false !== $end_dt ) {
+    $max_days = 3660;
+    $steps    = 0;
+    $cursor   = clone $start_dt;
+    while ( $cursor <= $end_dt && $steps < $max_days ) {
+        $dk             = 'k' . $cursor->format( 'Y-m-d' );
+        $daily_values[] = isset( $fields['date'][ $dk ] ) ? (int) $fields['date'][ $dk ] : 0;
+        $cursor->modify( '+1 day' );
+        $steps++;
+    }
+}
+
+$selected_field = isset( $_GET['field'] ) ? sanitize_key( wp_unslash( $_GET['field'] ) ) : 'time';
+if ( ! isset( $fields[ $selected_field ] ) ) {
+    $selected_field = 'time';
+}
+
+$color_array = array( '72aee6', '9ec2e6', '68de7c', 'f0c33c', 'f86368', 'a7aaad', '4f94d4', 'c5d9ed', 'b8e6bf', 'f5e6ab' );
+
+$form = array();
+if ( $this->item > 0 ) {
+    $decoded = json_decode( $this->cleanJSON( $this->get_option( 'form_structure', CP_POLLS_DEFAULT_form_structure ) ) );
+    if ( is_array( $decoded ) && isset( $decoded[0] ) && is_array( $decoded[0] ) ) {
+        $form = $decoded[0];
+    }
+}
+
+$csv_nonce  = wp_create_nonce( 'cppolls_export_csv' );
+// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+$all_forms  = $wpdb->get_results( "SELECT id, form_name FROM `{$items_table}` ORDER BY form_name ASC" );
+$back_url   = admin_url( 'options-general.php?page=' . $this->menu_parameter );
+$votes_url  = admin_url( 'options-general.php?page=' . $this->menu_parameter . '&cal=' . absint( $this->item ) . '&list=1' );
+$edit_url   = $this->item > 0 ? admin_url( 'options-general.php?page=' . $this->menu_parameter . '&cal=' . absint( $this->item ) ) : '';
+$scope_name = ( $this->item > 0 && ! empty( $myform ) ) ? (string) $myform[0]->form_name : __( 'All Polls', 'cp-polls' );
+
+$daily_chart_json  = wp_json_encode( array( array( 'color' => '#2271b1', 'values' => $daily_values ) ) );
+$hourly_chart_json = wp_json_encode( array( array( 'color' => '#2271b1', 'values' => $hourly_values ) ) );
 ?>
+<div class="wrap cppolls-admin">
 
-<div class="wrap">
-<h1><?php echo $this->plugin_name; ?> - Report</h1>
+    <div class="cpp-topbar">
+        <div class="cpp-topbar-left">
+            <a class="cpp-back-link" href="<?php echo esc_url( $back_url ); ?>">
+                <span class="dashicons dashicons-arrow-left-alt2"></span>
+                <?php esc_html_e( 'Polls', 'cp-polls' ); ?>
+            </a>
+            <div>
+                <h1 class="cpp-topbar-title">
+                    <?php esc_html_e( 'Analytics & Reports', 'cp-polls' ); ?>
+                    <span class="cpp-version-pill"><?php echo esc_html( number_format_i18n( $total_in_range ) ); ?> <?php esc_html_e( 'votes', 'cp-polls' ); ?></span>
+                </h1>
+                <p class="cpp-topbar-subtitle"><?php echo esc_html( $scope_name ); ?></p>
+            </div>
+        </div>
+        <div class="cpp-topbar-right">
+            <?php if ( '' !== $edit_url ) : ?>
+                <a class="button cpp-icon-label" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit Poll', 'cp-polls' ); ?></a>
+            <?php endif; ?>
+            <a class="button" href="<?php echo esc_url( $votes_url ); ?>"><?php esc_html_e( 'Votes List', 'cp-polls' ); ?></a>
+            <button type="button" class="button cpp-print-btn">
+                <span class="dashicons dashicons-printer"></span>
+                <?php esc_html_e( 'Print Report', 'cp-polls' ); ?>
+            </button>
+        </div>
+    </div>
 
-<input type="button" name="backbtn" value="Back to items list..." onclick="document.location='admin.php?page=<?php echo $this->menu_parameter; ?>';">
+    <div class="cpp-card">
+        <div class="cpp-card-body">
+            <form action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" method="get" class="cpp-filter-bar">
+                <input type="hidden" name="page" value="<?php echo esc_attr( $this->menu_parameter ); ?>" />
+                <input type="hidden" name="report" value="1" />
+                <input type="hidden" name="field" value="<?php echo esc_attr( $selected_field ); ?>" />
+                <input type="hidden" name="cppolls_csv_nonce" value="<?php echo esc_attr( $csv_nonce ); ?>" />
 
-<div id="normal-sortables" class="meta-box-sortables">
- <hr />
- <h3>This report is for: <?php if ($this->item != 0) echo htmlentities($myform[0]->form_name); else echo 'All forms'; ?></h3>
+                <div class="cpp-filter-item">
+                    <label for="cpp-rep-search"><?php esc_html_e( 'Search', 'cp-polls' ); ?></label>
+                    <input type="text" id="cpp-rep-search" name="search" value="<?php echo esc_attr( $search ); ?>" />
+                </div>
+                <div class="cpp-filter-item">
+                    <label for="dfrom"><?php esc_html_e( 'From', 'cp-polls' ); ?></label>
+                    <input type="date" id="dfrom" name="dfrom" value="<?php echo esc_attr( $date_start ); ?>" />
+                </div>
+                <div class="cpp-filter-item">
+                    <label for="dto"><?php esc_html_e( 'To', 'cp-polls' ); ?></label>
+                    <input type="date" id="dto" name="dto" value="<?php echo esc_attr( $date_end ); ?>" />
+                </div>
+                <div class="cpp-filter-item">
+                    <label for="cal"><?php esc_html_e( 'Poll', 'cp-polls' ); ?></label>
+                    <select id="cal" name="cal">
+                        <option value="0"><?php esc_html_e( 'All Polls', 'cp-polls' ); ?></option>
+                        <?php if ( is_array( $all_forms ) ) : ?>
+                            <?php foreach ( $all_forms as $fitem ) : ?>
+                                <option value="<?php echo absint( $fitem->id ); ?>"<?php selected( absint( $fitem->id ), absint( $this->item ) ); ?>>
+                                    <?php echo esc_html( $fitem->form_name ); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+                <button type="submit" name="ds" value="1" class="button button-primary cpp-icon-label"><?php esc_html_e( 'Update Charts', 'cp-polls' ); ?></button>
+                <button type="submit" name="<?php echo esc_attr( $this->prefix ); ?>_csv" value="1" class="button">
+                    <span class="dashicons dashicons-download"></span>
+                    <?php esc_html_e( 'Export CSV', 'cp-polls' ); ?>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="cpp-grid-2">
+        <div class="cpp-card">
+            <div class="cpp-card-header">
+                <h2><span class="dashicons dashicons-chart-line"></span> <?php esc_html_e( 'Votes per Day', 'cp-polls' ); ?></h2>
+                <span class="cpp-help"><?php echo esc_html( $date_start . ' — ' . $date_end ); ?></span>
+            </div>
+            <div class="cpp-card-body">
+                <canvas class="cpp-line-chart" id="cardio1" data-height="210" data-questions="<?php echo esc_attr( $daily_chart_json ); ?>"></canvas>
+            </div>
+        </div>
+
+        <div class="cpp-card">
+            <div class="cpp-card-header">
+                <h2><span class="dashicons dashicons-clock"></span> <?php esc_html_e( 'Votes by Hour of Day', 'cp-polls' ); ?></h2>
+                <span class="cpp-help"><?php esc_html_e( '00:00 — 23:00', 'cp-polls' ); ?></span>
+            </div>
+            <div class="cpp-card-body">
+                <canvas class="cpp-line-chart" id="cardio2" data-height="210" data-questions="<?php echo esc_attr( $hourly_chart_json ); ?>"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="cpp-card" id="formrep">
+        <div class="cpp-card-header">
+            <h2><span class="dashicons dashicons-chart-bar"></span> <?php esc_html_e( 'Field Breakdown', 'cp-polls' ); ?></h2>
+            <form action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>#formrep" name="cfm_formrep" method="get" class="cpp-row-actions">
+                <input type="hidden" name="page" value="<?php echo esc_attr( $this->menu_parameter ); ?>" />
+                <input type="hidden" name="cal" value="<?php echo absint( $this->item ); ?>" />
+                <input type="hidden" name="report" value="1" />
+                <input type="hidden" name="search" value="<?php echo esc_attr( $search ); ?>" />
+                <input type="hidden" name="dfrom" value="<?php echo esc_attr( $date_start ); ?>" />
+                <input type="hidden" name="dto" value="<?php echo esc_attr( $date_end ); ?>" />
+                <label for="cppolls-report-field" style="font-size:12px;font-weight:600;"><?php esc_html_e( 'Field:', 'cp-polls' ); ?></label>
+                <select id="cppolls-report-field" name="field" onchange="document.cfm_formrep.submit();">
+                    <?php
+                    $options_html = '';
+                    foreach ( $fields as $fname => $fvals ) {
+                        $opt          = '<option value="' . esc_attr( $fname ) . '"' . selected( $selected_field, $fname, false ) . '>'
+                            . esc_html( $this->get_form_field_label( $fname, $form ) )
+                            . '</option>';
+                        $options_html = $opt . $options_html;
+                    }
+                    echo wp_kses( $options_html, array( 'option' => array( 'value' => array(), 'selected' => array() ) ) );
+                    ?>
+                </select>
+            </form>
+        </div>
+
+        <div class="cpp-card-body" id="dex_printable_contents">
+            <h3 style="margin-top:0;"><?php echo esc_html( $this->get_form_field_label( $selected_field, $form ) ); ?></h3>
+            <?php
+            $arr = isset( $fields[ $selected_field ] ) && is_array( $fields[ $selected_field ] ) ? $fields[ $selected_field ] : array();
+            arsort( $arr, SORT_NUMERIC );
+            $total = array_sum( $arr );
+            $max   = ! empty( $arr ) ? max( $arr ) : 0;
+
+            if ( $total > 0 && $max > 0 ) {
+                $count = 0;
+                foreach ( $arr as $item_key => $value ) {
+                    $label_text = substr( (string) $item_key, 1 );
+                    if ( strlen( $label_text ) > 80 ) {
+                        $label_text = substr( $label_text, 0, 80 ) . '...';
+                    }
+                    $pct       = round( ( $value / $total ) * 100, 2 );
+                    $width_pct = min( 100, max( 2, (int) round( ( $value / $total ) * 100 ) ) );
+                    $color_hex = $color_array[ $count % count( $color_array ) ];
+                    ?>
+                    <div class="cpp-report-bar-item">
+                        <div class="cpp-report-bar-meta">
+                            <strong><?php echo esc_html( $label_text ); ?></strong>
+                            <span><?php echo absint( $value ); ?> <?php esc_html_e( 'votes', 'cp-polls' ); ?> (<?php echo esc_html( $pct . '%' ); ?>)</span>
+                        </div>
+                        <div class="cpp-bar-track">
+                            <div class="cpp-bar-fill" style="width:<?php echo absint( $width_pct ); ?>%;background-color:#<?php echo esc_attr( $color_hex ); ?>;">
+                                <?php echo esc_html( $pct . '%' ); ?>
+                            </div>
+                        </div>
+                    </div>
+                    <?php
+                    $count++;
+                }
+            } else {
+                echo '<p class="cpp-help">' . esc_html__( 'No data available for the selected date range.', 'cp-polls' ) . '</p>';
+            }
+            ?>
+            <?php if ( ! $show_ip_report ) : ?>
+                <p class="cpp-help" style="margin-top:12px;">
+                    <span class="dashicons dashicons-shield" style="font-size:15px;width:15px;height:15px;vertical-align:text-bottom;"></span>
+                    <?php esc_html_e( 'IP address breakdown is hidden under your active GDPR IP privacy setting.', 'cp-polls' ); ?>
+                </p>
+            <?php endif; ?>
+        </div>
+    </div>
 </div>
-
-
-<form action="admin.php" method="get">
- <input type="hidden" name="page" value="<?php echo $this->menu_parameter; ?>" />
- <input type="hidden" name="cal" value="<?php echo $this->item; ?>" />
- <input type="hidden" name="report" value="1" />
- <input type="hidden" name="field" value="<?php echo esc_attr($_GET["field"]); ?>" />
- <nobr>Search for: <input type="text" name="search" value="<?php echo esc_attr($_GET["search"]); ?>" /> &nbsp; &nbsp; &nbsp;</nobr> 
- <nobr>From: <input type="text" id="dfrom" name="dfrom" value="<?php echo esc_attr($_GET["dfrom"]); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
- <nobr>To: <input type="text" id="dto" name="dto" value="<?php echo esc_attr($_GET["dto"]); ?>" /> &nbsp; &nbsp; &nbsp; </nobr>
- <nobr>Item: <select id="cal" name="cal">
-          <option value="0">[All Items]</option>
-   <?php
-    $myrows = $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix.$this->table_items );                                                                     
-    foreach ($myrows as $item)  
-         echo '<option value="'.$item->id.'"'.(intval($item->id)==intval($this->item)?" selected":"").'>'.htmlentities($item->form_name).'</option>'; 
-   ?>
-    </select></nobr>
- <nobr><span class="submit"><input type="submit" name="ds" value="Filter" /></span> &nbsp; &nbsp; &nbsp; 
- <span class="submit"><input type="submit" name="<?php echo $this->prefix; ?>_csv" value="Export to CSV" /></span></nobr>
-</form>
-
-<br />
-
-<div style="border:1px solid black;width:320px;margin-right:10px;padding:0px;float:left;"> 
- <div style="border-bottom:1px solid black;padding:5px;background:#ECECEC;color:#21759B;font-weight: bold;">
-   Submissions per day
- </div>
- <div class="canvas" id="cardiocontainer1" style="margin-left:10px;">
-  <canvas id="cardio1"  width="300" height="200" questions='[{"color":"#00f","values":[<?php echo $daily_messages; ?>]}]'></canvas>
- </div>
- <div style="padding-right:5px;padding-left:5px;color:#888888;">* Submissions per day in the selected date range.<br />&nbsp;&nbsp; Days from <?php echo esc_html($date_start); ?> to <?php echo esc_html($date_end); ?>.</div>
-</div> 
-
-<div style="border:1px solid black;width:330px;margin:0px;padding:0px;float:left;"> 
- <div style="border-bottom:1px solid black;padding:5px;background:#ECECEC;color:#21759B;font-weight: bold;">
-   Submissions per hour
- </div>
- <div class="canvas" id="cardiocontainer2" style="margin-left:10px;">
-  <canvas id="cardio2"  width="312" height="200" questions='[{"color":"#00f","values":[<?php echo $hourly_messages; ?>]}]'></canvas>
- </div>
- <div style="padding-right:5px;padding-left:5px;color:#888888;">* Total submissions per hour in the selected date range.<br />&nbsp;&nbsp; Hours from 0 to 23.</div>
-</div> 
-
- 
-<div style="clear:both"></div>
- 
-<hr /> 
-<br />
-<a name="formrep"></a>
-<form action="admin.php#formrep" name="cfm_formrep" method="get">
- <input type="hidden" name="page" value="<?php echo $this->menu_parameter; ?>" />
- <input type="hidden" name="cal" value="<?php echo $this->item; ?>" />
- <input type="hidden" name="report" value="1" />
- <input type="hidden" name="search" value="<?php echo esc_attr($_GET["search"]); ?>" />
- <input type="hidden" id="dfrom" name="dfrom" value="<?php echo esc_attr($_GET["dfrom"]); ?>" />
- <input type="hidden" id="dto" name="dto" value="<?php echo esc_attr($_GET["dto"]); ?>" />    
- <strong>Select field for the report:</strong><br />
- <select name="field" onchange="document.cfm_formrep.submit();">
- <?php
-  $buffer = 0;
-  foreach ($fields as $item => $value)
-      if ($item != 'notifyto')    
-          $buffer = '<option value="'.esc_attr($item).'"'.($_GET["field"]==$item?' selected':'').'>'.$this->get_form_field_label($item,$form).'</option>' . $buffer;
-  echo $buffer;    
- ?>
- </select>
- <br /><br />
-</form>
-
-
-<div id="dex_printable_contents">
-
-
-<div style="border:1px solid black;width:650px;margin-right:10px;padding:0px;float:left;"> 
- <div style="border-bottom:1px solid black;padding:5px;background:#ECECEC;color:#21759B;font-weight: bold;">
-   Report of values for: <em><?php echo $this->get_form_field_label($_GET["field"],$form); ?></em>
- </div>
- 
-<div style="padding:10px;">
-<?php
-  $arr = $fields[$_GET["field"]];
-  arsort($arr, SORT_NUMERIC);
-  $total = 0;
-  $totalsize = 600;
-  foreach ($arr as $item => $value)  
-      $total += $value;
-  $max = max($arr);
-  $totalsize = round(600 / ($max/$total) );
-  $count = 0;    
-  foreach ($arr as $item => $value)
-  {
-      echo $value.' times: '.(strlen($item)>50?substr($item,1,50).'...':substr($item,1));
-      echo '<div style="width:'.round($value/$total*$totalsize).'px;border:1px solid black;margin-bottom:3px;font-size:9px;background-color:#'.$color_array[$count].'">'.round($value/$total*100,2).'%</div>';       
-      $count++;
-      if ($count >= count($color_array)) $count = count($color_array)-1;
-  }    
-?>
-</div>
-
- <div style="padding-right:5px;padding-left:5px;color:#888888;">&nbsp;&nbsp;* Number of times that appears each value. Percent in relation to the total of submissions.<br />&nbsp;&nbsp;&nbsp;&nbsp; Date range from <?php echo esc_html($date_start); ?> to <?php echo esc_html($date_end); ?>.</div>
-</div>
-
-
-<div style="clear:both"></div>
-
-
-</div>
-
-<p class="submit"><input type="button" name="pbutton" value="Print" onclick="do_dexapp_print();" /></p>
-
-</div>
-
-
-<script type="text/javascript">
- function do_select_rep(item)
- {
- }
-
- function do_dexapp_print()
- {
-      w=window.open();
-      w.document.write("<style>.cpnopr{display:none;};table{border:2px solid black;width:100%;}th{border-bottom:2px solid black;text-align:left}td{padding-left:10px;border-bottom:1px solid black;}</style>"+document.getElementById('dex_printable_contents').innerHTML);
-      w.print();
-      w.close();    
- }
- 
- var $j = jQuery.noConflict();
- $j(function() {
- 	$j("#dfrom").datepicker({     	                
-                    dateFormat: 'yy-mm-dd'
-                 });
- 	$j("#dto").datepicker({     	                
-                    dateFormat: 'yy-mm-dd'
-                 });
- });
- 
-</script>
-
-
-<script type='text/javascript' src='<?php echo plugins_url('js/excanvas.min.js', __FILE__); ?>'></script>
-<script type="text/javascript">
-var $ = jQuery.noConflict();
-$j(document).ready(function(){
-		    /////////////////////////canvas//////////////////////////
-		    $(window).on('load',function(){
-                drawGraph($("#cardio1"), $("#cardiocontainer1"));
-                drawGraph($("#cardio2"), $("#cardiocontainer2"));
-                function drawGraph(canvas, canvasContainer)
-                {
-		            if( typeof(G_vmlCanvasManager) != 'undefined' ){ G_vmlCanvasManager.init(); G_vmlCanvasManager.initElement(canvas[0]); }
-		            ctx = canvas[0].getContext("2d"); 
-		            var data = jQuery.parseJSON(canvas.attr("questions"));
-		            var height = canvas.attr("height");
-		            var width = canvas.attr("width");
-		            var maxquestions = 0,maxpos = 0,minpos = 0,interval = 5;
-		            
-		            jQuery.each(data,function(index,v){
-		                maxquestions = (maxquestions<v.values.length)?v.values.length:maxquestions;    
-		                postmp = 0;
-		                jQuery.each(v.values,function(index1,v1){
-		                    maxpos = (maxpos<v1)?v1:maxpos;    
-		                    minpos = (minpos>v1)?v1:minpos;                
-		                }); 
-		                    
-		            });		        
-		            maxpos = maxpos;//Math.ceil(maxpos/interval)*interval;
-		            minpos = 0; //Math.floor(minpos/interval)*interval;		        
-		            interval = Math.ceil(maxpos / 10);
-		            total = maxpos - minpos + interval;	
-		            h = Math.round(height/total); 
-		            var start = 10;
-		            var radius = 2;
-		            if (maxquestions>1)
-		                w = Math.round((width-start-radius)/(maxquestions-1));
-		            else
-		                w =  width/2;   
-		            	 
-		            if(ctx)
-		            {
-		                for (i=0;i<total/interval;i++)
-		                {
-		                    if ((maxpos-i*interval) >= 0) canvasContainer.append('<div class="legend" style="top:'+(parseInt((i*interval+interval/2)*h-5))+'px">'+(maxpos-i*interval)+'</div>');
-		                    ctx.beginPath();
-                            ctx.moveTo(start,Math.round((i*interval+interval/2)*h) );
-                            ctx.lineTo(width,Math.round((i*interval+interval/2)*h) ); 
-                            ctx.stroke();
-		                }
-		                jQuery.each(data,function(index,v){
-		                    ctx.beginPath();
-		                    ctx.strokeStyle = v.color;
-		                    ctx.fillStyle = v.color;
-		                     
-		                    //ctx.moveTo(start,Math.round((maxpos+interval/2)*h) );
-		                    var i = 0,j = 0;
-		                    jQuery.each(v.values,function(index1,v1){
-		                        j=-v1;   		 
-		                        if (i!=0)                   
-		                            ctx.lineTo(i*w+start,Math.round((maxpos+interval/2)*h+j*h));        
-		                        else
-		                            ctx.moveTo(i*w+start,Math.round((maxpos+interval/2)*h+j*h));    
-		                        i++;	                
-		                     });
-		                
-		                     ctx.stroke();
-		                     var i = 0,j = 0;
-		                     jQuery.each(v.values,function(index1,v1){
-		                         j=-v1;   		                       	                    
-		                         ctx.beginPath();
-		                         ctx.arc(i*w+start,Math.round((maxpos+interval/2)*h+j*h), radius, 0, 2 * Math.PI, true); 
-		                         ctx.fill();        
-		                         i++;	                
-		                     });
-		                });
-		            }
-		        }
-            });
-		  
-		    ////////////////////////end canvas///////////////////////    
-});
-</script>			
-
-
-
-
-
-
-
-
-
-
